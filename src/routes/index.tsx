@@ -457,6 +457,40 @@ function courseTheme(title: string) {
   return "subj-other";
 }
 
+type SiteBranch = { name: string; address: string; phone: string; map: string };
+const DEFAULT_BRANCHES: SiteBranch[] = [{ name: "Kakaydi filiali", address: "Manzil tez orada", phone: "", map: "" }];
+
+function Branches() {
+  const { items } = useSetting<{ items: SiteBranch[] }>("site_branches", { items: DEFAULT_BRANCHES });
+  if (!items.length) return null;
+  return (
+    <div className="mt-8">
+      <h3 className="font-display text-2xl font-bold text-primary">Filiallarimiz</h3>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {items.map((b) => (
+          <div key={b.name} className="rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-accent">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-accent"><MapPin className="h-4 w-4" /></span>
+              <div className="min-w-0">
+                <div className="font-bold text-primary">{b.name}</div>
+                <div className="text-sm text-foreground/70">{b.address}</div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {b.phone ? (
+                <a href={`tel:${b.phone.replace(/\s+/g, "")}`} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-foreground"><Phone className="h-3.5 w-3.5" /> {b.phone}</a>
+              ) : null}
+              {b.map ? (
+                <a href={b.map} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"><Navigation className="h-3.5 w-3.5" /> Xaritada ochish</a>
+              ) : null}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LocationMap() {
   const loc = useSetting<SiteLocation>("site_location", {});
   if (!hasLocation(loc)) return null;
@@ -772,6 +806,7 @@ function Contact() {
               )}
             </div>
             <LocationMap />
+            <Branches />
           </div>
           <form
             onSubmit={async (e) => {

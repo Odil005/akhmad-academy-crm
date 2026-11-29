@@ -93,6 +93,51 @@ function ContactSettings() {
       </button>
     </div>
     )}
+    {isDirector && <BranchSettings />}
+    </div>
+  );
+}
+
+type Branch = { name: string; address: string; phone: string; map: string };
+
+function BranchSettings() {
+  const [items, setItems] = useState<Branch[]>([]);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    supabase.from("settings").select("value").eq("key", "site_branches").maybeSingle().then(({ data }) => {
+      const v = (data?.value as { items?: Branch[] } | null)?.items;
+      setItems(v ?? [{ name: "Kakaydi filiali", address: "", phone: "", map: "" }]);
+    });
+  }, []);
+  const set = (i: number, k: keyof Branch, v: string) => setItems((a) => a.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
+  const save = async () => {
+    setSaving(true);
+    const { error } = await supabase.from("settings").upsert({ key: "site_branches", scope: "director", is_public: true, value: { items: items.filter((b) => b.name.trim()) } as any });
+    setSaving(false);
+    if (error) toast.error(error.message);
+    else toast.success("Filiallar saqlandi");
+  };
+  return (
+    <div className="rounded-2xl border border-border bg-card p-6">
+      <h2 className="mb-1 text-lg font-bold">Filiallar</h2>
+      <p className="mb-4 text-xs text-muted-foreground">Saytdagi «Aloqa» bo'limida «Filiallarimiz» sifatida chiqadi.</p>
+      <div className="space-y-4">
+        {items.map((b, i) => (
+          <div key={i} className="grid gap-3 rounded-xl border border-border p-4 md:grid-cols-2">
+            {([["name", "Nomi"], ["address", "Manzil"], ["phone", "Telefon"], ["map", "Xarita havolasi"]] as const).map(([k, l]) => (
+              <label key={k} className="block text-sm">
+                <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{l}</div>
+                <input value={b[k]} onChange={(e) => set(i, k, e.target.value)} className="w-full rounded-lg border border-border bg-background px-3 py-2.5" />
+              </label>
+            ))}
+            <button type="button" onClick={() => setItems((a) => a.filter((_, j) => j !== i))} className="w-fit text-xs font-semibold text-destructive">O'chirish</button>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex gap-3">
+        <button type="button" onClick={() => setItems((a) => [...a, { name: "", address: "", phone: "", map: "" }])} className="rounded-lg border border-border px-4 py-2.5 text-sm font-semibold">+ Filial qo'shish</button>
+        <button type="button" onClick={save} disabled={saving} className="rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{saving ? "..." : "Saqlash"}</button>
+      </div>
     </div>
   );
 }
