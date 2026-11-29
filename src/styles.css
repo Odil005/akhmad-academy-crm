@@ -484,3 +484,22 @@
     display: none !important;
   }
 }
+
+/* Subject cards: auto-scrolling marquee with per-subject backgrounds */
+@keyframes course-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.course-marquee { animation: course-marquee 55s linear infinite; }
+.course-track:hover .course-marquee, .course-track:focus-within .course-marquee { animation-play-state: paused; }
+.course-track { mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent); }
+@media (prefers-reduced-motion: reduce) { .course-marquee { animation: none; } .course-track { overflow-x: auto; } }
+.subj-en { background: radial-gradient(circle at 85% 15%, oklch(0.62 0.17 250 / .55), transparent 55%), linear-gradient(150deg, oklch(0.28 0.09 262), oklch(0.18 0.06 265)); }
+.subj-ru { background: radial-gradient(circle at 85% 15%, oklch(0.75 0.14 70 / .45), transparent 55%), linear-gradient(150deg, oklch(0.3 0.1 255), oklch(0.2 0.07 250)); }
+.subj-ko { background: radial-gradient(circle at 85% 15%, oklch(0.68 0.22 330 / .5), transparent 55%), linear-gradient(150deg, oklch(0.3 0.13 300), oklch(0.18 0.08 290)); }
+.subj-tr { background: radial-gradient(circle at 85% 15%, oklch(0.8 0.14 85 / .4), transparent 55%), linear-gradient(150deg, oklch(0.38 0.16 22), oklch(0.22 0.1 18)); }
+.subj-de { background: radial-gradient(circle at 85% 15%, oklch(0.8 0.14 85 / .35), transparent 55%), linear-gradient(150deg, oklch(0.32 0.02 260), oklch(0.18 0.01 260)); }
+.subj-math { background: radial-gradient(circle at 85% 15%, oklch(0.72 0.15 225 / .5), transparent 55%), linear-gradient(150deg, oklch(0.32 0.12 245), oklch(0.18 0.08 250)); }
+.subj-chem { background: radial-gradient(circle at 85% 15%, oklch(0.7 0.2 310 / .45), transparent 55%), linear-gradient(150deg, oklch(0.34 0.09 165), oklch(0.18 0.06 170)); }
+.subj-phys { background: radial-gradient(circle at 85% 15%, oklch(0.75 0.16 210 / .5), transparent 55%), linear-gradient(150deg, oklch(0.22 0.06 270), oklch(0.12 0.03 270)); }
+.subj-bio { background: radial-gradient(circle at 85% 15%, oklch(0.82 0.14 95 / .4), transparent 55%), linear-gradient(150deg, oklch(0.36 0.1 150), oklch(0.2 0.06 155)); }
+.subj-mental { background: radial-gradient(circle at 85% 15%, oklch(0.75 0.17 55 / .55), transparent 55%), linear-gradient(150deg, oklch(0.34 0.15 285), oklch(0.2 0.1 280)); }
+.subj-ona { background: radial-gradient(circle at 85% 15%, oklch(0.82 0.12 80 / .45), transparent 55%), linear-gradient(150deg, oklch(0.36 0.07 55), oklch(0.2 0.04 50)); }
+.subj-other { background: linear-gradient(150deg, oklch(0.3 0.08 255), oklch(0.18 0.05 255)); }

@@ -405,34 +405,56 @@ function Courses() {
             Har bir fan bo'yicha daraja aniqlanadi, guruh tanlanadi va har oy natija ota-onaga yuboriladi.
           </p>
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:mt-14 md:grid-cols-3 lg:grid-cols-4">
-          {courses.map((c, i) => {
-            const Icon = courseIcon(c.title);
-            return (
-              <a
-                key={c.id}
-                href="#contact"
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-sm transition-all sm:p-6 hover:-translate-y-1 hover:border-accent hover:shadow-xl hover:shadow-primary/10"
-              >
-                <span className="absolute right-5 top-4 font-display text-3xl text-muted-foreground/20">{String(i + 1).padStart(2, "0")}</span>
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-accent transition-colors group-hover:bg-accent group-hover:text-primary">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <h3 className="mt-4 font-display text-lg font-bold leading-tight text-primary sm:mt-5 sm:text-2xl">{c.title}</h3>
-                <p className="mt-2 flex-1 text-xs font-medium text-foreground/70 sm:text-sm">{c.description}</p>
-                <div className="mt-5 flex items-center justify-between border-t border-border pt-4">
-                  {c.level ? <span className="text-[11px] font-bold uppercase tracking-wider text-accent sm:text-xs">{c.level}</span> : <span />}
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/60 text-accent transition-colors group-hover:bg-accent group-hover:text-primary">
-                    <ArrowRight className="h-4 w-4" />
+        <div className="course-track mt-10 overflow-hidden md:mt-14">
+          <div className="course-marquee flex w-max gap-4 py-4 sm:gap-6">
+            {[...courses, ...courses].map((c, i) => {
+              const Icon = courseIcon(c.title);
+              const n = i % courses.length;
+              return (
+                <a
+                  key={`${c.id}-${i}`}
+                  href="#contact"
+                  aria-hidden={i >= courses.length || undefined}
+                  tabIndex={i >= courses.length ? -1 : undefined}
+                  className={`${courseTheme(c.title)} group relative flex w-60 shrink-0 flex-col overflow-hidden rounded-3xl border border-primary-foreground/10 p-6 text-primary-foreground shadow-lg transition-all duration-300 sm:w-72 hover:-translate-y-2 hover:border-accent hover:shadow-2xl hover:shadow-accent/20`}
+                >
+                  <Icon aria-hidden className="pointer-events-none absolute -bottom-6 -right-6 h-36 w-36 text-primary-foreground/10 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6" />
+                  <span className="absolute right-5 top-4 font-display text-3xl font-bold text-accent/70">{String(n + 1).padStart(2, "0")}</span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-foreground/20 bg-primary-foreground/10 text-accent backdrop-blur-sm transition-colors group-hover:bg-accent group-hover:text-primary">
+                    <Icon className="h-6 w-6" />
                   </span>
-                </div>
-              </a>
-            );
-          })}
+                  <h3 className="relative mt-6 font-display text-2xl font-bold leading-tight">{c.title}</h3>
+                  <p className="relative mt-2 min-h-10 flex-1 text-sm font-medium text-primary-foreground/75">{c.description}</p>
+                  <div className="relative mt-6 flex items-center justify-between border-t border-primary-foreground/15 pt-4">
+                    {c.level ? <span className="text-xs font-bold uppercase tracking-wider text-accent">{c.level}</span> : <span />}
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/70 text-accent transition-colors group-hover:bg-accent group-hover:text-primary">
+                      <ArrowRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
   );
+}
+
+function courseTheme(title: string) {
+  const t = title.toLowerCase();
+  if (t.includes("mental")) return "subj-mental";
+  if (t.includes("matem")) return "subj-math";
+  if (t.includes("kimyo")) return "subj-chem";
+  if (t.includes("fizika")) return "subj-phys";
+  if (/biolog|bialog/.test(t)) return "subj-bio";
+  if (/ona tili|adabiyot/.test(t)) return "subj-ona";
+  if (t.includes("ingliz")) return "subj-en";
+  if (t.includes("rus")) return "subj-ru";
+  if (t.includes("koreys")) return "subj-ko";
+  if (t.includes("turk")) return "subj-tr";
+  if (t.includes("nemis")) return "subj-de";
+  return "subj-other";
 }
 
 function LocationMap() {
