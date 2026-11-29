@@ -18,7 +18,7 @@ import {
 const logoAsset = { url: "/logo.png?v=akhmad-20261019", webp: "/logo-256.webp?v=akhmad-20261019" };
 import heroClassroom from "@/assets/hero-classroom.webp";
 import heroClassroom640 from "@/assets/hero-classroom-640.webp";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { SiteTeacher } from "@/lib/site-teachers";
 import { lazy, Suspense } from "react";
 const ParentBotDemo = lazy(() => import("@/components/ParentBotDemo").then((m) => ({ default: m.ParentBotDemo })));
@@ -522,38 +522,87 @@ function Teachers() {
   const { items } = useSetting<{ items: SiteTeacher[] }>("site_teachers", { items: [] });
   const auto = useAutoTeachers();
   const shown = items.length ? items : auto;
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState({ index: 1, ratio: 0 });
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const ratio = max > 0 ? el.scrollLeft / max : 1;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = card ? card.offsetWidth + 20 : el.clientWidth;
+    setProgress({ index: Math.min(shown.length, Math.round(el.scrollLeft / step) + 1), ratio });
+  };
+  const scrollBy = (dir: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    el.scrollBy({ left: dir * (card ? card.offsetWidth + 20 : el.clientWidth * 0.8), behavior: "smooth" });
+  };
   if (!shown.length) return null;
   return (
-    <section id="teachers" className="border-t border-border/60 bg-secondary/40 py-24 cv-auto">
-      <div className="mx-auto max-w-[1600px] px-4 md:px-10 lg:px-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.35em] text-accent">Jamoa</span>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl md:text-6xl">Ustozlarimiz</h2>
-          <div className="mx-auto mt-5 h-px w-24 bg-accent" />
-          <p className="mt-5 text-base font-medium text-foreground/70 md:text-lg">Sertifikatli va tajribali mutaxassislar — har bir fan bo'yicha.</p>
+    <section id="teachers" className="relative overflow-hidden border-t border-border/60 bg-primary py-24 text-primary-foreground cv-auto">
+      <div aria-hidden className="pointer-events-none absolute -left-32 top-10 h-96 w-96 rounded-full bg-accent/10 blur-3xl" />
+      <div className="relative mx-auto max-w-[1600px] px-4 md:px-10 lg:px-16">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.35em] text-accent">Jamoa</span>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight sm:text-4xl md:text-6xl">Ustozlarimiz</h2>
+            <p className="mt-4 text-base font-medium text-primary-foreground/70 md:text-lg">Sertifikatli va tajribali mutaxassislar — har bir fan bo'yicha.</p>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="font-display text-sm font-bold tabular-nums text-primary-foreground/80">
+              <span className="text-2xl text-accent">{String(progress.index).padStart(2, "0")}</span> / {String(shown.length).padStart(2, "0")}
+            </span>
+            <button type="button" aria-label="Oldingi ustoz" onClick={() => scrollBy(-1)} className="flex h-12 w-12 items-center justify-center rounded-full border border-accent/60 text-accent transition-colors hover:bg-accent hover:text-primary">
+              <ArrowRight className="h-5 w-5 rotate-180" />
+            </button>
+            <button type="button" aria-label="Keyingi ustoz" onClick={() => scrollBy(1)} className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-primary transition-transform hover:scale-105">
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 md:mt-14 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {shown.map((t) => (
-            <article key={t.id} className="group relative aspect-[3/5] overflow-hidden rounded-2xl bg-primary shadow-lg sm:aspect-[3/4]">
-              {t.photo_url ? (
-                <img src={t.photo_url} alt={t.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              ) : (
-                <div className="absolute inset-x-0 top-[8%] mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-accent bg-accent/15 font-display text-2xl font-bold text-accent sm:top-[14%] sm:h-28 sm:w-28 sm:text-4xl">
-                  {t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          className="mt-10 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] md:mt-14 [&::-webkit-scrollbar]:hidden"
+        >
+          {shown.map((t) => {
+            const Icon = courseIcon(t.subject || "");
+            const badge = t.qualification || (t.students ? `${t.students} o'quvchi` : "");
+            return (
+              <article key={t.id} className={`${courseTheme(t.subject || "")} group relative aspect-[3/4] w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl border border-primary-foreground/10 shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-accent sm:w-[46%] lg:w-[31%] xl:w-[23.5%]`}>
+                <Icon aria-hidden className="pointer-events-none absolute -right-8 top-10 h-48 w-48 text-primary-foreground/10 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110" />
+                {t.photo_url ? (
+                  <img src={t.photo_url} alt={t.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                ) : (
+                  <div className="absolute inset-x-0 top-[18%] mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-accent/80 bg-primary-foreground/10 font-display text-4xl font-bold text-accent shadow-2xl backdrop-blur-sm sm:h-32 sm:w-32">
+                    {t.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2)}
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-linear-to-t from-primary via-primary/50 to-transparent" />
+                {badge ? (
+                  <span className="absolute left-4 top-4 rounded-full border border-accent/70 bg-primary/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-accent backdrop-blur-md">{badge}</span>
+                ) : null}
+                <div className="absolute inset-x-0 bottom-0 p-5">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-accent">
+                    <Icon className="h-3.5 w-3.5" /> {t.subject}
+                  </span>
+                  <h3 className="mt-2 font-display text-xl font-bold leading-tight sm:text-2xl">{t.name}</h3>
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-primary-foreground/75">
+                    {t.experience ? <span>Tajriba: {t.experience}</span> : null}
+                    {t.students && t.qualification ? <span>O'quvchilar: {t.students}</span> : null}
+                  </div>
+                  <a href="#contact" className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-primary transition-transform hover:scale-105">
+                    Darsga yozilish <ArrowRight className="h-3.5 w-3.5" />
+                  </a>
                 </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-3 text-primary-foreground sm:p-4">
-                <h3 className="font-display text-sm font-bold uppercase leading-tight sm:text-lg">{t.name}</h3>
-                <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] sm:text-xs">
-                  <Stat k="Fan" v={t.subject} />
-                  {t.qualification ? <Stat k="Daraja" v={t.qualification} hl /> : null}
-                  {t.experience ? <Stat k="Tajriba" v={t.experience} /> : null}
-                  {t.students ? <Stat k="O'quvchilar" v={t.students} /> : null}
-                </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-6 h-0.5 w-full overflow-hidden rounded-full bg-primary-foreground/15">
+          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(8, progress.ratio * 100)}%` }} />
         </div>
       </div>
     </section>
