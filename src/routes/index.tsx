@@ -629,7 +629,7 @@ function Advantages() {
           <div className="mx-auto mt-5 h-px w-24 bg-accent" />
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 md:mt-14 lg:grid-cols-3">
-          <Bento icon={Users} title="Tajribali ustozlar" text="Har bir fan bo'yicha sertifikatli mutaxassislar va kichik guruhlar (12–15 kishi)." />
+          <Bento n="01" stat="12–15 kishilik guruh" icon={Users} title="Tajribali ustozlar" text="Har bir fan bo'yicha sertifikatli mutaxassislar va kichik guruhlar (12–15 kishi)." />
           <div className="flex flex-col justify-between rounded-3xl bg-primary p-6 shadow-xl sm:col-span-2 sm:p-8 lg:col-span-1 lg:row-span-2 text-primary-foreground">
             <div>
               <Smartphone className="h-10 w-10 text-accent" />
@@ -641,9 +641,9 @@ function Advantages() {
               <Link to="/ota-ona" className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/30 px-6 py-3 text-sm font-semibold text-primary-foreground">Ota-ona kabineti <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
-          <Bento icon={ScanFace} title="Face ID davomat" text="O'quvchi markazga kelganda yuzidan tanib olinadi, ota-onaga darhol xabar boradi." />
-          <Bento icon={Trophy} title="Imtihonlarga tayyorlov" text="IELTS, TOPIK, CEFR, DTM va olimpiadalar uchun maxsus dasturlar va mock imtihonlar." />
-          <Bento icon={Sparkles} title="AI yordamchi va bilim o'yinlari" text="Darsdan tashqari mashqlar, testlar va o'yinlar orqali mustahkamlash." />
+          <Bento n="02" stat="1 soniyada tanish" icon={ScanFace} title="Face ID davomat" text="O'quvchi markazga kelganda yuzidan tanib olinadi, ota-onaga darhol xabar boradi." />
+          <Bento n="03" stat="IELTS · TOPIK · DTM" icon={Trophy} title="Imtihonlarga tayyorlov" text="IELTS, TOPIK, CEFR, DTM va olimpiadalar uchun maxsus dasturlar va mock imtihonlar." />
+          <Bento n="04" stat="24/7 mashq" icon={Sparkles} title="AI yordamchi va bilim o'yinlari" text="Darsdan tashqari mashqlar, testlar va o'yinlar orqali mustahkamlash." />
         </div>
         <div className="mt-5 flex flex-col items-start justify-between gap-6 rounded-3xl bg-accent p-6 sm:p-8 text-primary md:flex-row md:items-center">
           <div>
@@ -660,12 +660,21 @@ function Advantages() {
   );
 }
 
-function Bento({ icon: Icon, title, text }: { icon: typeof Users; title: string; text: string }) {
+function Bento({ icon: Icon, title, text, n, stat }: { icon: typeof Users; title: string; text: string; n: string; stat: string }) {
   return (
-    <div className="flex flex-col justify-center rounded-3xl border border-border bg-card p-6 shadow-sm transition-colors hover:border-accent sm:p-8">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary"><Icon className="h-7 w-7 text-accent" /></span>
-      <h3 className="mt-5 font-display text-xl font-bold text-primary sm:text-2xl">{title}</h3>
-      <p className="mt-3 text-sm font-medium leading-relaxed text-foreground/70 sm:text-base">{text}</p>
+    <div className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-accent hover:shadow-2xl hover:shadow-accent/15 sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-accent/0 blur-3xl transition-colors duration-500 group-hover:bg-accent/25" />
+      <Icon aria-hidden className="pointer-events-none absolute -bottom-8 -right-8 h-40 w-40 text-primary/[0.05] transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110" />
+      <div className="relative flex items-start justify-between">
+        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/30 transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-110"><Icon className="h-7 w-7 text-accent" /></span>
+        <span className="font-display text-4xl font-bold text-primary/10 transition-colors group-hover:text-accent">{n}</span>
+      </div>
+      <h3 className="relative mt-6 font-display text-xl font-bold text-primary sm:text-2xl">{title}</h3>
+      <p className="relative mt-3 flex-1 text-sm font-medium leading-relaxed text-foreground/70 sm:text-base">{text}</p>
+      <div className="relative mt-6 flex items-center justify-between border-t border-border pt-4">
+        <span className="rounded-full bg-accent/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">{stat}</span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition-all group-hover:border-accent group-hover:bg-accent"><ArrowRight className="h-4 w-4" /></span>
+      </div>
     </div>
   );
 }
