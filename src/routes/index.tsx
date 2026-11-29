@@ -322,7 +322,23 @@ function Hero() {
               decoding="async"
             />
 
-            <div className="absolute inset-0 bg-primary/10" />
+            <div className="absolute inset-0 bg-linear-to-t from-primary/80 via-primary/10 to-transparent" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,color-mix(in_oklab,var(--accent)_30%,transparent),transparent_55%)]" />
+            <div className="pointer-events-none absolute inset-5 rounded-3xl border border-accent/40 md:inset-8" aria-hidden />
+            <div className="absolute left-6 top-6 flex items-center gap-2 rounded-full border border-primary-foreground/25 bg-primary/40 px-4 py-2 text-xs font-semibold text-primary-foreground backdrop-blur-md md:left-auto md:right-24 md:top-10">
+              <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-accent" /></span>
+              Qabul davom etmoqda
+            </div>
+            <div className="absolute bottom-6 left-6 right-6 grid grid-cols-2 gap-3 md:bottom-10 md:left-24 md:right-24">
+              <div className="rounded-2xl border border-primary-foreground/20 bg-primary/45 p-4 text-primary-foreground backdrop-blur-md">
+                <div className="font-display text-2xl font-extrabold text-accent">12–15</div>
+                <div className="text-xs font-medium opacity-90">kishilik kichik guruhlar</div>
+              </div>
+              <div className="rounded-2xl border border-primary-foreground/20 bg-primary/45 p-4 text-primary-foreground backdrop-blur-md">
+                <div className="font-display text-2xl font-extrabold text-accent">11 fan</div>
+                <div className="text-xs font-medium opacity-90">tillar va aniq fanlar</div>
+              </div>
+            </div>
             <div
               className="absolute inset-y-0 -left-px hidden w-24 bg-background md:block"
               style={{ clipPath: "polygon(0 0, 100% 0, 0 100%)" }}
