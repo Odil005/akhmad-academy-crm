@@ -148,6 +148,31 @@
   font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Hamkor markazlar (flagman emas): to'q ko'k safir mavzu. */
+.crm-theme.crm-theme-partner {
+  --background: oklch(0.16 0.035 262);
+  --card: oklch(0.205 0.045 262);
+  --popover: oklch(0.235 0.045 262);
+  --primary: oklch(0.66 0.17 258);
+  --primary-foreground: oklch(0.98 0.01 258);
+  --secondary: oklch(0.27 0.045 262);
+  --muted: oklch(0.24 0.04 262);
+  --accent: oklch(0.76 0.12 230);
+  --border: oklch(0.36 0.05 262 / 65%);
+  --input: oklch(0.33 0.045 262);
+  --sidebar: oklch(0.19 0.05 262);
+  --sidebar-accent: oklch(0.28 0.06 262);
+  --crm-active: linear-gradient(105deg, oklch(0.5 0.18 265 / 40%), oklch(0.62 0.15 240 / 32%));
+}
+/* ILM NURI tashqi sahifasi */
+.partner-landing {
+  --pl-deep: oklch(0.24 0.09 265);
+  --pl-blue: oklch(0.55 0.2 262);
+  --pl-sky: oklch(0.78 0.11 235);
+  --pl-paper: oklch(0.985 0.006 255);
+  --pl-gradient: radial-gradient(1200px 600px at 85% -10%, oklch(0.55 0.2 262 / 35%), transparent 60%), linear-gradient(160deg, oklch(0.2 0.08 265), oklch(0.28 0.11 262));
+}
+
 .crm-shell { min-height: 100dvh; letter-spacing: 0; }
 .crm-shell :is(h1,h2,h3,h4) { font-family: var(--font-display); letter-spacing: 0; }
 .crm-shell [class*="tracking-"] { letter-spacing: 0; }

@@ -137,6 +137,13 @@ function AuthenticatedLayout() {
   const { data: brand } = useQuery({ queryKey: ["center-brand"], queryFn: () => fetchBrand(), staleTime: 600_000 });
   const platformAccess = useQuery({ queryKey: ["platform", "access"], queryFn: () => fetchPlatformAccess(), staleTime: 300_000 });
   const isPlatformOwner = Boolean(platformAccess.data?.isOwner);
+  // Boshqa markazlar (masalan ILM NURI) o'z ko'k mavzusida; flagman ko'rinishi o'zgarmaydi.
+  const partnerTheme = Boolean(brand && !brand.is_flagship);
+  useEffect(() => {
+    if (!partnerTheme) return;
+    document.documentElement.classList.add("crm-theme-partner");
+    return () => document.documentElement.classList.remove("crm-theme-partner");
+  }, [partnerTheme]);
 
   // Ixcham menyu: kundalik ish bo'limlari guruhlangan, kam ishlatiladiganlari
   // "Boshqa" ichida yig'ilgan. Yashirilgan sahifalar manzil orqali ochilaveradi.
@@ -346,7 +353,7 @@ function AuthenticatedLayout() {
 
   return (
     <TourProvider userId={user.id} roles={roles}>
-    <div className="crm-theme crm-shell bg-background text-foreground">
+    <div className={`crm-theme crm-shell bg-background text-foreground${partnerTheme ? " crm-theme-partner" : ""}`}>
       {/* Desktop sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-40 hidden border-r border-sidebar-border transition-[width] lg:block ${collapsed ? "w-[68px]" : "w-[220px]"}`}>
         {SidebarInner}

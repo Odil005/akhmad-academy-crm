@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, X, Share, Plus } from "lucide-react";
+import { getSiteTenant } from "@/lib/tenant.functions";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -12,11 +13,22 @@ export function InstallAppPrompt() {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [iosHint, setIosHint] = useState(false);
+  const [brand, setBrand] = useState<{ name: string; logo: string } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (window.matchMedia("(display-mode: standalone)").matches) return;
     if (localStorage.getItem(DISMISS_KEY) === "1") return;
+    // Hamkor markaz domenida faqat o'sha markaz nomi va logosi ko'rinadi.
+    const host = window.location.hostname.toLowerCase();
+    const isFlagshipHost = host.endsWith("akhmadacademy.life") || host.endsWith(".lovable.app") || host === "localhost";
+    if (!isFlagshipHost) {
+      getSiteTenant()
+        .then((t) => setBrand(t ? { name: t.name, logo: t.logo_url ?? "" } : { name: "Akhmad Academy", logo: "/logo-256.webp" }))
+        .catch(() => setBrand({ name: "Akhmad Academy", logo: "/logo-256.webp" }));
+    } else {
+      setBrand({ name: "Akhmad Academy", logo: "/logo-256.webp" });
+    }
 
     const onPrompt = (e: Event) => {
       e.preventDefault();
@@ -42,7 +54,7 @@ export function InstallAppPrompt() {
     };
   }, []);
 
-  if (!visible) return null;
+  if (!visible || !brand) return null;
 
   const dismiss = () => {
     localStorage.setItem(DISMISS_KEY, "1");
@@ -68,9 +80,9 @@ export function InstallAppPrompt() {
       </button>
 
       <div className="flex items-start gap-3">
-        <img src="/logo-256.webp" alt="Akhmad Academy ilovasi" className="h-11 w-11 rounded-xl" width={44} height={44} loading="lazy" decoding="async" />
+        {brand.logo ? <img src={brand.logo} alt={`${brand.name} ilovasi`} className="h-11 w-11 rounded-xl bg-card object-contain" width={44} height={44} loading="lazy" decoding="async" /> : null}
         <div className="flex-1">
-          <p className="text-sm font-semibold text-foreground">Akhmad Academy ilovasi</p>
+          <p className="text-sm font-semibold text-foreground">{brand.name} ilovasi</p>
           {iosHint && !deferred ? (
             <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
               Safari’da <Share className="inline h-3.5 w-3.5" /> «Ulashish» →

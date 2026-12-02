@@ -156,3 +156,7 @@
 - [x] CRM bir marta bloklangan edi: xodim sahifalari «CRM vaqtincha bloklangan» ekraniga yo'naltirilardi — brauzerda va jonli saytda tekshirildi
 - [x] Foydalanuvchi «bloklama kerak emas» deb aytgach blok ochildi: `CRM_LOCKED = false`, ichida hech narsa o'chirilmagan edi
 - [ ] Qayta bloklash kerak bo'lsa: `src/lib/crm-lock.ts` da `CRM_LOCKED = true` qilib nashr qilish
+
+## 2026-12-03 ILM NURI brendi
+- [x] Rasmiy logo, to'liq tashqi sahifa, o'z nomidagi ilova banneri, CRM ichida ko'k mavzu (faqat ILM NURI; Akhmad Academy o'zgarmaydi)
+- [ ] ILM NURI uchun Telegram bot — qaysi bot ekanini foydalanuvchi aytishi kerak

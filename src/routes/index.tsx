@@ -927,34 +927,132 @@ function Footer() {
   );
 }
 
+const PARTNER_COURSES = [
+  { title: "Kids English", text: "Boshlang‘ich yoshdagilar uchun o‘yin va qo‘shiqlar bilan ingliz tili.", tag: "6–10 yosh" },
+  { title: "General English", text: "Grammatika, so‘z boyligi va jonli so‘zlashuv — noldan yuqori darajagacha.", tag: "Beginner → Advanced" },
+  { title: "CEFR tayyorlov", text: "Milliy sertifikat imtihoniga bosqichma-bosqich, sinov testlari bilan.", tag: "B1 · B2 · C1" },
+  { title: "IELTS", text: "Reading, Listening, Writing va Speaking bo‘yicha intensiv tayyorgarlik.", tag: "Band 6.0+" },
+];
+const PARTNER_PERKS = [
+  { icon: Award, title: "Tajribali ustozlar", text: "Har bir guruhga natijaga javob beradigan malakali o‘qituvchi." },
+  { icon: Users, title: "Kichik guruhlar", text: "Har bir o‘quvchiga e’tibor yetadigan ixcham guruhlar." },
+  { icon: Send, title: "Ota-onalar uchun Telegram", text: "Davomat, baho va to‘lovlar haqida xabarlar Telegramga keladi." },
+  { icon: BookOpen, title: "Muntazam nazorat", text: "Oylik testlar va rivojlanish hisobotlari." },
+];
+
 function TenantHome({ tenant }: { tenant: SiteTenant }) {
   const initials = tenant.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const [logoBroken, setLogoBroken] = useState(false);
+  const phoneHref = tenant.phone ? `tel:${tenant.phone.replace(/[^\d+]/g, "")}` : undefined;
+  const suspended = tenant.status === "suspended";
+  const logo = tenant.logo_url && !logoBroken ? (
+    <img src={tenant.logo_url} alt={`${tenant.name} logotipi`} onError={() => setLogoBroken(true)} className="h-full w-full object-contain" width={160} height={160} fetchPriority="high" />
+  ) : (
+    <span className="text-2xl font-extrabold text-[var(--pl-deep)]">{initials}</span>
+  );
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 text-foreground">
-      <div className="w-full max-w-md space-y-6 rounded-2xl border border-border bg-card p-8 text-center">
-        {tenant.logo_url ? (
-          <img src={tenant.logo_url} alt={tenant.name} className="mx-auto h-20 w-20 rounded-full object-cover" />
-        ) : (
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-primary text-2xl font-extrabold text-primary-foreground">{initials}</div>
-        )}
-        <div>
-          <h1 className="text-2xl font-extrabold">{tenant.name}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">O‘quv markazi</p>
-        </div>
-        {tenant.status === "suspended" ? (
-          <p className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">Markaz vaqtincha faol emas.</p>
-        ) : (
-          <Link to="/auth" className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">
-            <LogIn className="h-4 w-4" /> Kabinetga kirish
-          </Link>
-        )}
-        {(tenant.phone || tenant.address) && (
-          <div className="space-y-1 text-sm text-muted-foreground">
-            {tenant.phone && <p className="flex items-center justify-center gap-2"><Phone className="h-4 w-4" /> {tenant.phone}</p>}
-            {tenant.address && <p className="flex items-center justify-center gap-2"><MapPin className="h-4 w-4" /> {tenant.address}</p>}
+    <main className="partner-landing min-h-screen bg-[var(--pl-paper)] text-[var(--pl-deep)]">
+      <section className="relative overflow-hidden bg-[image:var(--pl-gradient)] text-[var(--pl-paper)]">
+        <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5">
+          <a href="#top" className="flex min-w-0 items-center gap-3">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--pl-paper)] p-1">{logo}</span>
+            <span className="truncate text-lg font-extrabold tracking-wide">{tenant.name}</span>
+          </a>
+          <div className="hidden items-center gap-7 text-sm font-semibold md:flex">
+            <a href="#kurslar" className="opacity-80 hover:opacity-100">Kurslar</a>
+            <a href="#afzallik" className="opacity-80 hover:opacity-100">Afzalliklar</a>
+            <a href="#aloqa" className="opacity-80 hover:opacity-100">Aloqa</a>
           </div>
-        )}
-      </div>
+          {!suspended && (
+            <Link to="/auth" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[var(--pl-sky)]/50 px-4 py-2 text-sm font-semibold hover:bg-[var(--pl-paper)]/10">
+              <LogIn className="h-4 w-4" /> Kabinet
+            </Link>
+          )}
+        </nav>
+        <div id="top" className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 pt-10 md:grid-cols-[1.2fr_1fr] md:pb-28 md:pt-16">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[var(--pl-paper)]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-[var(--pl-sky)]">
+              <Sparkles className="h-3.5 w-3.5" /> Yangi guruhlarga qabul ochiq
+            </p>
+            <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] md:text-6xl">
+              Ingliz tilini <span className="text-[var(--pl-sky)]">ishonch bilan</span> o‘rganing
+            </h1>
+            <p className="mt-5 max-w-xl text-base opacity-80 md:text-lg">
+              {tenant.name} o‘quv markazida bolalar va kattalar uchun General English, CEFR va IELTS kurslari.
+            </p>
+            {suspended ? (
+              <p className="mt-8 rounded-lg bg-destructive/20 p-3 text-sm">Markaz vaqtincha faol emas.</p>
+            ) : (
+              <div className="mt-8 flex flex-wrap gap-3">
+                {phoneHref && (
+                  <a href={phoneHref} className="inline-flex items-center gap-2 rounded-full bg-[var(--pl-paper)] px-6 py-3.5 text-sm font-bold text-[var(--pl-deep)] shadow-lg hover:opacity-90">
+                    Darsga yozilish <ArrowRight className="h-4 w-4" />
+                  </a>
+                )}
+                <Link to="/auth" className="inline-flex items-center gap-2 rounded-full bg-[var(--pl-blue)] px-6 py-3.5 text-sm font-bold text-[var(--pl-paper)] hover:opacity-90">
+                  <LogIn className="h-4 w-4" /> Kabinetga kirish
+                </Link>
+              </div>
+            )}
+          </div>
+          <div className="relative mx-auto w-full max-w-sm">
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-[var(--pl-blue)]/30 blur-3xl" />
+            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-[2rem] bg-[var(--pl-paper)] p-6 shadow-2xl">{logo}</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="kurslar" className="mx-auto max-w-6xl px-5 py-20">
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--pl-blue)]">Kurslar</p>
+        <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">Har bir darajaga mos yo‘nalish</h2>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {PARTNER_COURSES.map((c) => (
+            <article key={c.title} className="group rounded-2xl border border-[var(--pl-blue)]/15 bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--pl-blue)]/10 text-[var(--pl-blue)]"><Languages className="h-5 w-5" /></span>
+              <h3 className="mt-5 text-lg font-extrabold">{c.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{c.text}</p>
+              <p className="mt-5 text-xs font-bold text-[var(--pl-blue)]">{c.tag}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="afzallik" className="bg-[image:var(--pl-gradient)] text-[var(--pl-paper)]">
+        <div className="mx-auto max-w-6xl px-5 py-20">
+          <h2 className="text-3xl font-extrabold md:text-4xl">Nima uchun {tenant.name}?</h2>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {PARTNER_PERKS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="rounded-2xl border border-[var(--pl-paper)]/10 bg-[var(--pl-paper)]/5 p-6 backdrop-blur">
+                <Icon className="h-6 w-6 text-[var(--pl-sky)]" />
+                <h3 className="mt-4 font-extrabold">{title}</h3>
+                <p className="mt-2 text-sm opacity-75">{text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="aloqa" className="mx-auto max-w-6xl px-5 py-20">
+        <div className="grid items-center gap-8 rounded-3xl border border-[var(--pl-blue)]/15 bg-card p-8 md:grid-cols-[1fr_auto] md:p-12">
+          <div>
+            <h2 className="text-3xl font-extrabold">Bepul sinov darsiga yoziling</h2>
+            <p className="mt-2 text-muted-foreground">Qo‘ng‘iroq qiling — darajangizni aniqlab, mos guruhga joylashtiramiz.</p>
+            <div className="mt-5 space-y-2 text-sm">
+              {tenant.phone && <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-[var(--pl-blue)]" /> {tenant.phone}</p>}
+              {tenant.address && <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[var(--pl-blue)]" /> {tenant.address}</p>}
+            </div>
+          </div>
+          {phoneHref && (
+            <a href={phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--pl-blue)] px-7 py-4 text-sm font-bold text-[var(--pl-paper)] hover:opacity-90">
+              <Phone className="h-4 w-4" /> Qo‘ng‘iroq qilish
+            </a>
+          )}
+        </div>
+      </section>
+
+      <footer className="border-t border-[var(--pl-blue)]/10 py-8 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} {tenant.name}. Barcha huquqlar himoyalangan.
+      </footer>
     </main>
   );
 }
