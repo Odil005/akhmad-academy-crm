@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BootstrapRouteImport } from './routes/bootstrap'
+import { Route as CrmBlockedRouteImport } from './routes/crm-blocked'
 import { Route as DonateRouteImport } from './routes/donate'
 import { Route as IlovaRouteImport } from './routes/ilova'
 import { Route as McpRouteImport } from './routes/mcp'
@@ -105,6 +106,11 @@ const AuthRoute = AuthRouteImport.update({
 const BootstrapRoute = BootstrapRouteImport.update({
   id: '/bootstrap',
   path: '/bootstrap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CrmBlockedRoute = CrmBlockedRouteImport.update({
+  id: '/crm-blocked',
+  path: '/crm-blocked',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DonateRoute = DonateRouteImport.update({
@@ -516,6 +522,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bootstrap': typeof BootstrapRoute
+  '/crm-blocked': typeof CrmBlockedRoute
   '/donate': typeof DonateRoute
   '/ilova': typeof IlovaRoute
   '/mcp': typeof McpRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/bootstrap': typeof BootstrapRoute
+  '/crm-blocked': typeof CrmBlockedRoute
   '/donate': typeof DonateRoute
   '/ilova': typeof IlovaRoute
   '/mcp': typeof McpRoute
@@ -675,6 +683,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/bootstrap': typeof BootstrapRoute
+  '/crm-blocked': typeof CrmBlockedRoute
   '/donate': typeof DonateRoute
   '/ilova': typeof IlovaRoute
   '/mcp': typeof McpRoute
@@ -756,6 +765,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bootstrap'
+    | '/crm-blocked'
     | '/donate'
     | '/ilova'
     | '/mcp'
@@ -835,6 +845,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/bootstrap'
+    | '/crm-blocked'
     | '/donate'
     | '/ilova'
     | '/mcp'
@@ -914,6 +925,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/bootstrap'
+    | '/crm-blocked'
     | '/donate'
     | '/ilova'
     | '/mcp'
@@ -995,6 +1007,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   BootstrapRoute: typeof BootstrapRoute
+  CrmBlockedRoute: typeof CrmBlockedRoute
   DonateRoute: typeof DonateRoute
   IlovaRoute: typeof IlovaRoute
   McpRoute: typeof McpRoute
@@ -1046,6 +1059,13 @@ declare module '@tanstack/react-router' {
       path: '/bootstrap'
       fullPath: '/bootstrap'
       preLoaderRoute: typeof BootstrapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/crm-blocked': {
+      id: '/crm-blocked'
+      path: '/crm-blocked'
+      fullPath: '/crm-blocked'
+      preLoaderRoute: typeof CrmBlockedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/donate': {
@@ -1705,6 +1725,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   BootstrapRoute: BootstrapRoute,
+  CrmBlockedRoute: CrmBlockedRoute,
   DonateRoute: DonateRoute,
   IlovaRoute: IlovaRoute,
   McpRoute: McpRoute,

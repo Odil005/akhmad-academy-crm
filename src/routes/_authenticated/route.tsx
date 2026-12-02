@@ -65,6 +65,7 @@ import { getMyCenterBrand } from "@/lib/tenant.functions";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n";
 import { isParentOnly } from "@/lib/parent-portal";
+import { CRM_LOCKED } from "@/lib/crm-lock";
 import { readProfileName } from "@/lib/profile-name";
 
 import { TourProvider, useTour } from "@/components/tour/TourProvider";
@@ -74,6 +75,8 @@ const logoAsset = { url: "/logo-256.webp?v=akhmad-20261019" };
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
+    // Temporary CRM block: every staff screen is closed until the flag is flipped.
+    if (CRM_LOCKED) throw redirect({ to: "/crm-blocked" });
     const context = await getAuthenticatedRouteContext();
     if (!context) throw redirect({ to: "/auth" });
     // Parent accounts use their own app and never enter the staff CRM.
