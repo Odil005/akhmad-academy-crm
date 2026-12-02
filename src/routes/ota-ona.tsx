@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, CalendarDays, CheckCircle2, ChevronRight, Clock, Home, LogOut, Phone, ShieldCheck, UserRound, Users, Wallet, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getSiteTenant, type SiteTenant } from "@/lib/tenant.functions";
 import { getParentOverview, requestParentCode, verifyParentCode, type ParentChild } from "@/lib/parent-portal.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/ota-ona")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  loader: () => getSiteTenant().catch(() => null),
   component: ParentApp,
 });
 
@@ -40,23 +42,27 @@ const PAY: Record<string, { label: string; cls: string }> = {
 const money = (n: number) => `${Number(n || 0).toLocaleString("uz-UZ")} so'm`;
 
 /** Points iPhone "Add to Home Screen" and Android install at the parent app instead of the staff CRM. */
-function useParentManifest() {
+function useParentManifest(appTitle: string) {
   useEffect(() => {
     const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
     const title = document.querySelector<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"]');
     const prevHref = link?.getAttribute("href");
     const prevTitle = title?.getAttribute("content");
     link?.setAttribute("href", "/manifest-parent.webmanifest");
-    title?.setAttribute("content", "Akhmad Ota-ona");
+    title?.setAttribute("content", appTitle);
     return () => {
       if (link && prevHref) link.setAttribute("href", prevHref);
       if (title && prevTitle) title.setAttribute("content", prevTitle);
     };
-  }, []);
+  }, [appTitle]);
 }
 
 function ParentApp() {
-  useParentManifest();
+  const tenant = Route.useLoaderData() as SiteTenant | null;
+  const brand = tenant?.name ?? "Akhmad Academy";
+  const bot = tenant ? "@ilmnuri_edubot" : "@AkhmadAcademylifebot";
+  useParentManifest(tenant ? `${tenant.name} Ota-ona` : "Akhmad Ota-ona");
+  useEffect(() => { if (tenant) document.title = `Ota-ona ilovasi | ${tenant.name}`; }, [tenant]);
   const [session, setSession] = useState<"loading" | "out" | "in">("loading");
 
   useEffect(() => {
@@ -72,21 +78,21 @@ function ParentApp() {
     <div className="crm-theme min-h-dvh bg-background text-foreground">
       <div className="mx-auto max-w-md px-4 pb-10 pt-[max(1rem,env(safe-area-inset-top))]">
         <header className="mb-5 flex items-center gap-3">
-          <img src="/logo-192.png" alt="Akhmad Academy" width={40} height={40} className="h-10 w-10 rounded-full" />
+          <img src={tenant ? (tenant.logo_url ?? "") : "/logo-192.png"} alt={brand} width={40} height={40} className="h-10 w-10 rounded-full" />
           <div className="leading-tight">
-            <div className="text-base font-extrabold">Akhmad Academy</div>
+            <div className="text-base font-extrabold">{brand}</div>
             <div className="text-xs text-muted-foreground">Ota-ona ilovasi</div>
           </div>
         </header>
         {session === "loading" && <p className="py-16 text-center text-sm text-muted-foreground">Yuklanmoqda…</p>}
-        {session === "out" && <LoginCard />}
+        {session === "out" && <LoginCard bot={bot} />}
         {session === "in" && <Overview />}
       </div>
     </div>
   );
 }
 
-function LoginCard() {
+function LoginCard({ bot }: { bot: string }) {
   const askCode = useServerFn(requestParentCode);
   const checkCode = useServerFn(verifyParentCode);
   const [phone, setPhone] = useState("+998 ");
@@ -123,7 +129,7 @@ function LoginCard() {
       <div>
         <h1 className="text-xl font-extrabold">Kirish</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Markazga bergan telefon raqamingizni yozing. Kirish kodi Telegram'dagi @AkhmadAcademylifebot orqali keladi.
+          Markazga bergan telefon raqamingizni yozing. Kirish kodi Telegram'dagi {bot} orqali keladi.
         </p>
       </div>
       {step === "phone" ? (
@@ -150,7 +156,7 @@ function LoginCard() {
       )}
       {error && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
       <div className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-        <b className="text-foreground">Kod kelmayaptimi?</b> Telegram'da @AkhmadAcademylifebot'ni oching, /start bosing va
+        <b className="text-foreground">Kod kelmayaptimi?</b> Telegram'da {bot}'ni oching, /start bosing va
         "Telefon raqamni yuborish" tugmasi bilan raqamingizni yuboring. So'ng qayta kod oling.
       </div>
       <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><ShieldCheck className="h-3.5 w-3.5" /> Faqat o'z farzandingiz ma'lumotlari ko'rinadi.</p>

@@ -30,6 +30,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
   const tenant = Route.useLoaderData() as SiteTenant | null;
+  useEffect(() => { if (tenant) document.title = `Kirish — ${tenant.name}`; }, [tenant]);
   const goAfterAuth = () => {
     if (next) {
       window.location.href = next;
@@ -280,7 +281,7 @@ function AuthPage() {
         )}
         </div>
       </div>
-      <AuthShowcase />
+      <AuthShowcase tenant={tenant} />
       </div>
       <style>{`.input{width:100%;border-radius:.5rem;border:1px solid var(--border);background:var(--background);padding:.75rem 1rem;font-size:.875rem;color:var(--foreground);outline:none}.input:focus{border-color:var(--primary)}`}</style>
     </main>
@@ -337,13 +338,13 @@ function PasswordInput({
 }
 
 
-function AuthShowcase() {
+function AuthShowcase({ tenant }: { tenant: SiteTenant | null }) {
   return (
     <div className="relative hidden p-4 lg:block">
       <div className="relative h-full overflow-hidden rounded-3xl bg-primary">
-        <img src={heroClassroom} alt="Akhmad Academy darsxonasi" className="absolute inset-0 h-full w-full object-cover opacity-70" width={1280} height={1024} />
+        <img src={heroClassroom} alt={`${tenant ? tenant.name : "Akhmad Academy"} darsxonasi`} className="absolute inset-0 h-full w-full object-cover opacity-70" width={1280} height={1024} />
         <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/30 to-transparent" />
-        <a href="/" className="absolute right-6 top-6 rounded-full bg-background px-5 py-2.5 text-sm font-medium text-foreground">akhmadacademy.life ↗</a>
+        <a href="/" className="absolute right-6 top-6 rounded-full bg-background px-5 py-2.5 text-sm font-medium text-foreground">{tenant ? "ilmnuri.xyz" : "akhmadacademy.life"} ↗</a>
 
         <div className="float-a absolute left-10 top-28 w-64 rounded-2xl bg-background/95 p-4 shadow-2xl backdrop-blur">
           <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><CheckCircle2 className="h-4 w-4 text-accent" /> Bugungi davomat</div>

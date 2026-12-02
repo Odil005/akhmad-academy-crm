@@ -63,6 +63,7 @@ function TelegramMiniApp() {
   const brandName = tenant?.name ?? "Akhmad Academy";
   const brandLogo = tenant ? tenant.logo_url : "/logo-256.webp?v=akhmad-20261019";
   const botUrl = tenant ? "https://t.me/ilmnuri_edubot" : "https://t.me/AkhmadAcademylifebot";
+  useEffect(() => { if (tenant) document.title = `Telegram ilova | ${tenant.name}`; }, [tenant]);
   const brandAbout = tenant ? "Ingliz tili kurslari: Kids English, General English, CEFR va IELTS. Savollar uchun botga yozing." : "Ingliz tili, matematika, IT va boshqa fanlar bo'yicha kurslar. Savollar uchun botga yozing.";
 
   async function showPending() {
