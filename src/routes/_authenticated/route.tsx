@@ -377,7 +377,7 @@ function AuthenticatedLayout() {
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </Button>
 
-            <BackButton to="/dashboard" hideWhenIdle hideLabelOnSmall label="Orqaga" className="lg:ml-1" />
+            {pathname !== "/dashboard" && <BackButton to="/dashboard" hideLabelOnSmall label="Orqaga" className="lg:ml-1" />}
 
             {/* Telefon: ilova sarlavhasi — logo, markaz nomi, qo'ng'iroqcha va profil */}
             <Link to={tabs[0]?.to ?? "/dashboard"} className="flex min-w-0 flex-1 items-center gap-3 lg:hidden">
