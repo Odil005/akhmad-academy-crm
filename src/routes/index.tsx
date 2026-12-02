@@ -25,7 +25,9 @@ const ParentBotDemo = lazy(() => import("@/components/ParentBotDemo").then((m) =
 import introVideo from "@/assets/academy-intro.mp4.asset.json";
 import { Smartphone, ScanFace, MessageCircle, Sparkles, Trophy, Languages, Calculator, FlaskConical, Atom, Leaf, Brain, BookText, Navigation } from "lucide-react";
 import { hasLocation, osmEmbedUrl, directionsLinks, type SiteLocation } from "@/lib/site-location";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { submitPartnerLead } from "@/lib/partner-leads.functions";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { BackgroundAnimation } from "@/components/BackgroundAnimation";
@@ -940,6 +942,49 @@ const PARTNER_PERKS = [
   { icon: BookOpen, title: "Muntazam nazorat", text: "Oylik testlar va rivojlanish hisobotlari." },
 ];
 
+function PartnerLeadForm() {
+  const submit = useServerFn(submitPartnerLead);
+  const [form, setForm] = useState({ name: "", phone: "", course: "", note: "" });
+  const mutation = useMutation({ mutationFn: (data: typeof form) => submit({ data }) });
+  if (mutation.isSuccess) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-3 p-10 text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pl-blue)]/10 text-[var(--pl-blue)]"><Send className="h-6 w-6" /></span>
+        <h3 className="text-xl font-extrabold">Arizangiz qabul qilindi!</h3>
+        <p className="text-sm text-muted-foreground">Tez orada administrator siz bilan bog‘lanadi.</p>
+        <button type="button" onClick={() => { mutation.reset(); setForm({ name: "", phone: "", course: "", note: "" }); }} className="mt-2 text-sm font-semibold text-[var(--pl-blue)]">Yana ariza qoldirish</button>
+      </div>
+    );
+  }
+  const field = "w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-hidden focus:border-[var(--pl-blue)] focus:ring-2 focus:ring-[var(--pl-blue)]/20";
+  return (
+    <form
+      className="space-y-4 p-8 md:p-12"
+      onSubmit={(e) => { e.preventDefault(); mutation.mutate(form); }}
+    >
+      <label className="block text-sm font-semibold">Ism-familiya
+        <input required minLength={2} maxLength={100} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={`${field} mt-1.5`} placeholder="Familiya Ism" />
+      </label>
+      <label className="block text-sm font-semibold">Telefon raqami
+        <input required type="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className={`${field} mt-1.5`} placeholder="+998 90 123 45 67" />
+      </label>
+      <label className="block text-sm font-semibold">Kurs
+        <select value={form.course} onChange={(e) => setForm({ ...form, course: e.target.value })} className={`${field} mt-1.5`}>
+          <option value="">Tanlang</option>
+          {PARTNER_COURSES.map((c) => <option key={c.title} value={c.title}>{c.title}</option>)}
+        </select>
+      </label>
+      <label className="block text-sm font-semibold">Izoh (ixtiyoriy)
+        <textarea maxLength={500} rows={3} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} className={`${field} mt-1.5 resize-none`} placeholder="Yoshi, darajasi yoki qulay vaqt" />
+      </label>
+      {mutation.isError && <p className="text-sm text-destructive">{mutation.error instanceof Error ? mutation.error.message : "Xatolik yuz berdi"}</p>}
+      <button type="submit" disabled={mutation.isPending} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--pl-blue)] px-6 py-3.5 text-sm font-bold text-[var(--pl-paper)] hover:opacity-90 disabled:opacity-60">
+        {mutation.isPending ? "Yuborilmoqda…" : <>Ariza yuborish <ArrowRight className="h-4 w-4" /></>}
+      </button>
+    </form>
+  );
+}
+
 function TenantHome({ tenant }: { tenant: SiteTenant }) {
   const initials = tenant.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const [logoBroken, setLogoBroken] = useState(false);
@@ -1033,20 +1078,21 @@ function TenantHome({ tenant }: { tenant: SiteTenant }) {
       </section>
 
       <section id="aloqa" className="mx-auto max-w-6xl px-5 py-20">
-        <div className="grid items-center gap-8 rounded-3xl border border-[var(--pl-blue)]/15 bg-card p-8 md:grid-cols-[1fr_auto] md:p-12">
-          <div>
-            <h2 className="text-3xl font-extrabold">Bepul sinov darsiga yoziling</h2>
-            <p className="mt-2 text-muted-foreground">Qo‘ng‘iroq qiling — darajangizni aniqlab, mos guruhga joylashtiramiz.</p>
-            <div className="mt-5 space-y-2 text-sm">
-              {tenant.phone && <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-[var(--pl-blue)]" /> {tenant.phone}</p>}
-              {tenant.address && <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[var(--pl-blue)]" /> {tenant.address}</p>}
-            </div>
+        <div className="grid overflow-hidden rounded-3xl border border-[var(--pl-blue)]/15 bg-card shadow-xl md:grid-cols-[1fr_1.1fr]">
+          <div className="bg-[image:var(--pl-gradient)] p-8 text-[var(--pl-paper)] md:p-12">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--pl-sky)]">Aloqa</p>
+            <h2 className="mt-3 text-3xl font-extrabold md:text-4xl">Bepul sinov darsiga yoziling</h2>
+            <p className="mt-3 opacity-80">Ariza qoldiring — administrator siz bilan bog‘lanib, darajangizni aniqlaydi va mos guruhga joylashtiradi.</p>
+            <ul className="mt-8 space-y-4 text-sm">
+              {tenant.phone && (
+                <li><a href={phoneHref} className="flex items-center gap-3 hover:opacity-90"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--pl-paper)]/10"><Phone className="h-4 w-4" /></span>{tenant.phone}</a></li>
+              )}
+              {tenant.address && (
+                <li className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--pl-paper)]/10"><MapPin className="h-4 w-4" /></span>{tenant.address}</li>
+              )}
+            </ul>
           </div>
-          {phoneHref && (
-            <a href={phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--pl-blue)] px-7 py-4 text-sm font-bold text-[var(--pl-paper)] hover:opacity-90">
-              <Phone className="h-4 w-4" /> Qo‘ng‘iroq qilish
-            </a>
-          )}
+          <PartnerLeadForm />
         </div>
       </section>
 
