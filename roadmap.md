@@ -152,7 +152,7 @@
 - [x] CRM tezligini oshirish (o'quvchi soni ortsa ham tez ishlashi)
 - [x] Saytga suzuvchi yon panel (Telegram, qo'ng'iroq, qabul)
 
-## 2026-12-02 CRMni vaqtincha bloklash (ma'lumotlar o'chmaydi)
-- [x] CRM bloklendi: /dashboard, /reports, /platform, /attendance va barcha xodim sahifalari «CRM vaqtincha bloklangan» ekraniga yo'naltiriladi — brauzerda tekshirildi
-- [x] Ichida hech narsa o'chirilmadi: faqat kirish ekran yopildi, baza, o'quvchilar, to'lovlar va tarix o'z joyida; tashqi sayt, ota-ona portali, Telegram mini app va 21:00 hisoboti ishlashda davom etadi
-- [ ] Ochish: foydalanuvchi aytgach `src/lib/crm-lock.ts` da `CRM_LOCKED = false` qilib nashr qilish
+## 2026-12-02 CRMni vaqtincha bloklash (bekor qilindi)
+- [x] CRM bir marta bloklangan edi: xodim sahifalari «CRM vaqtincha bloklangan» ekraniga yo'naltirilardi — brauzerda va jonli saytda tekshirildi
+- [x] Foydalanuvchi «bloklama kerak emas» deb aytgach blok ochildi: `CRM_LOCKED = false`, ichida hech narsa o'chirilmagan edi
+- [ ] Qayta bloklash kerak bo'lsa: `src/lib/crm-lock.ts` da `CRM_LOCKED = true` qilib nashr qilish

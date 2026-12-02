@@ -6,7 +6,7 @@
  * Not affected: the public site, the parent portal, the Telegram mini app
  * and the scheduled report jobs (they run as server routes).
  */
-export const CRM_LOCKED = true;
+export const CRM_LOCKED = false;
 
 export const CRM_LOCK_MESSAGE =
   "CRM vaqtincha bloklangan. Tizim administratori ochgach sahifani yangilang — hammasi avvalgidek ishlaydi.";
