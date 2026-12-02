@@ -18,7 +18,7 @@ import {
 const logoAsset = { url: "/logo.png?v=akhmad-20261019", webp: "/logo-256.webp?v=akhmad-20261019" };
 import heroClassroom from "@/assets/hero-classroom.webp";
 import heroClassroom640 from "@/assets/hero-classroom-640.webp";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { SiteTeacher } from "@/lib/site-teachers";
 import { lazy, Suspense } from "react";
 const ParentBotDemo = lazy(() => import("@/components/ParentBotDemo").then((m) => ({ default: m.ParentBotDemo })));
@@ -1110,10 +1110,6 @@ function TenantHome({ tenant }: { tenant: SiteTenant }) {
 
 function Index() {
   const tenant = Route.useLoaderData();
-  useEffect(() => {
-    if (!tenant) return;
-    document.querySelectorAll('link[rel~="icon"][href*="akhmad-"], link[rel="apple-touch-icon"][href*="akhmad-"]').forEach((el) => el.remove());
-  }, [tenant]);
   if (tenant) return <TenantHome tenant={tenant} />;
   return (
     <main className="relative min-h-screen bg-transparent text-foreground">

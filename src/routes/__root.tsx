@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { clearAuthenticatedRouteCache } from "@/lib/authenticated-route-cache";
 import { Toaster } from "@/components/ui/sonner";
+import { getSiteTenant } from "@/lib/tenant.functions";
 
 function NotFoundComponent() {
   return (
@@ -185,6 +186,27 @@ function RootComponent() {
       unsubscribe?.();
     };
   }, [router, queryClient]);
+
+  useEffect(() => {
+    const host = window.location.hostname.replace(/^www\./, "");
+    if (!host.includes(".") || host.endsWith("akhmadacademy.life") || host.endsWith("lovable.app") || host === "localhost") return;
+    let cancelled = false;
+    getSiteTenant().then((t) => {
+      if (cancelled || !t) return;
+      document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]').forEach((el) => {
+        if ((el as HTMLLinkElement).href.includes("akhmad-")) el.remove();
+      });
+      if (t.logo_url) {
+        for (const rel of ["icon", "apple-touch-icon"]) {
+          const l = document.createElement("link");
+          l.rel = rel; l.href = t.logo_url;
+          document.head.appendChild(l);
+        }
+      }
+      document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", t.name);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
