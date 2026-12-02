@@ -18,7 +18,7 @@ import {
 const logoAsset = { url: "/logo.png?v=akhmad-20261019", webp: "/logo-256.webp?v=akhmad-20261019" };
 import heroClassroom from "@/assets/hero-classroom.webp";
 import heroClassroom640 from "@/assets/hero-classroom-640.webp";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SiteTeacher } from "@/lib/site-teachers";
 import { lazy, Suspense } from "react";
 const ParentBotDemo = lazy(() => import("@/components/ParentBotDemo").then((m) => ({ default: m.ParentBotDemo })));
@@ -38,6 +38,8 @@ export const Route = createFileRoute("/")({
   loader: () => getSiteTenant().catch(() => null),
   head: ({ loaderData }) => loaderData ? ({ meta: [
     { title: `${loaderData.name} | O‘quv markazi` },
+    { name: "apple-mobile-web-app-title", content: loaderData.name },
+    { name: "author", content: loaderData.name },
     { name: "description", content: `${loaderData.name} o‘quv markazi — kabinetga kirish va aloqa.` },
     { property: "og:title", content: loaderData.name },
     { property: "og:description", content: `${loaderData.name} o‘quv markazi.` },
@@ -47,7 +49,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: loaderData.logo_url },
       { name: "twitter:image", content: loaderData.logo_url },
     ] : []),
-  ] }) : ({ meta: [
+  ], links: loaderData.logo_url ? [
+    { rel: "icon", type: "image/png", href: loaderData.logo_url },
+    { rel: "apple-touch-icon", href: loaderData.logo_url },
+  ] : [] }) : ({ meta: [
     { title: "Akhmad Academy | O‘quv markazi" },
     { name: "description", content: "Akhmad Academy fanlari, o‘qituvchilari va o‘quv markazi bilan aloqa." },
     { property: "og:title", content: "Akhmad Academy" },
@@ -1105,6 +1110,10 @@ function TenantHome({ tenant }: { tenant: SiteTenant }) {
 
 function Index() {
   const tenant = Route.useLoaderData();
+  useEffect(() => {
+    if (!tenant) return;
+    document.querySelectorAll('link[rel~="icon"][href*="akhmad-"], link[rel="apple-touch-icon"][href*="akhmad-"]').forEach((el) => el.remove());
+  }, [tenant]);
   if (tenant) return <TenantHome tenant={tenant} />;
   return (
     <main className="relative min-h-screen bg-transparent text-foreground">
