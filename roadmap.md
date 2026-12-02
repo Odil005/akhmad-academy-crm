@@ -159,6 +159,6 @@
 
 ## 2026-12-03 ILM NURI brendi
 - [x] Rasmiy logo, to'liq tashqi sahifa, o'z nomidagi ilova banneri, CRM ichida ko'k mavzu (faqat ILM NURI; Akhmad Academy o'zgarmaydi)
-- [ ] ILM NURI uchun Telegram bot — qaysi bot ekanini foydalanuvchi aytishi kerak
-- [ ] ILM NURI uchun alohida Telegram bot va Mini App — foydalanuvchi BotFather'da bot ochib tokenni Secrets'ga qo'shishi kutilmoqda
+
+- [x] ILM NURI boti (@ilmnuri_edubot) ulandi: /start ilova tugmasini beradi, Mini App ILM NURI nomi bilan ochiladi, arizalar ILM NURI markaziga tushadi — publishdan keyin ishlaydi
 - [x] ILM NURI saytida ariza formasi — arizalar faqat ILM NURI «Lidlar» bo'limiga tushadi

@@ -5,10 +5,19 @@ import { Clock, GraduationCap, Loader2, Send, Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { miniAppEnter, miniAppRegister, myApplication } from "@/lib/mini-app.functions";
 import { Button } from "@/components/ui/button";
+import { getSiteTenant } from "@/lib/tenant.functions";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/tg")({
-  head: () => ({
+  loader: () => getSiteTenant().catch(() => null),
+  head: ({ loaderData }) => loaderData ? ({ meta: [
+      { title: `Telegram ilova | ${loaderData.name}` },
+      { name: "description", content: `${loaderData.name} ilovasi Telegram ichida.` },
+      { property: "og:title", content: `Telegram ilova | ${loaderData.name}` },
+      { property: "og:description", content: `${loaderData.name} ilovasi Telegram ichida.` },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ] }) : ({
     meta: [
       { title: "Telegram ilova | Akhmad Academy" },
       { name: "description", content: "Akhmad Academy ilovasi Telegram ichida: ro'yxatdan o'tish, CRM va ota-ona kabineti." },
@@ -50,6 +59,11 @@ function TelegramMiniApp() {
   const mine = useServerFn(myApplication);
   const [view, setView] = useState<View>({ s: "loading" });
   const [initData, setInitData] = useState("");
+  const tenant = Route.useLoaderData();
+  const brandName = tenant?.name ?? "Akhmad Academy";
+  const brandLogo = tenant ? tenant.logo_url : "/logo-256.webp?v=akhmad-20261019";
+  const botUrl = tenant ? "https://t.me/ilmnuri_edubot" : "https://t.me/AkhmadAcademylifebot";
+  const brandAbout = tenant ? "Ingliz tili kurslari: Kids English, General English, CEFR va IELTS. Savollar uchun botga yozing." : "Ingliz tili, matematika, IT va boshqa fanlar bo'yicha kurslar. Savollar uchun botga yozing.";
 
   async function showPending() {
     const app = await mine();
@@ -105,9 +119,9 @@ function TelegramMiniApp() {
     <main className="min-h-screen bg-background px-4 py-6 text-foreground">
       <div className="mx-auto max-w-md space-y-5 md:max-w-3xl md:py-6 lg:max-w-4xl">
         <header className="flex items-center gap-3">
-          <img src="/logo-256.webp?v=akhmad-20261019" alt="Akhmad Academy" width={44} height={44} className="h-11 w-11 rounded-xl" />
+          {brandLogo && <img src={brandLogo} alt={brandName} width={44} height={44} className="h-11 w-11 rounded-xl bg-card object-contain" />}
           <div>
-            <p className="font-semibold">Akhmad Academy</p>
+            <p className="font-semibold">{brandName}</p>
             <p className="text-xs text-muted-foreground">Telegram ilova</p>
           </div>
         </header>
@@ -118,7 +132,7 @@ function TelegramMiniApp() {
         {view.s === "outside" && (
           <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
             <p className="text-sm">Bu sahifa Telegram bot ichida ochiladi.</p>
-            <Button asChild className="w-full"><a href="https://t.me/AkhmadAcademylifebot"><Send className="mr-2 h-4 w-4" /> Botni ochish</a></Button>
+            <Button asChild className="w-full"><a href={botUrl}><Send className="mr-2 h-4 w-4" /> Botni ochish</a></Button>
           </div>
         )}
         {view.s === "error" && <p className="rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-destructive">{view.msg}</p>}
@@ -133,8 +147,8 @@ function TelegramMiniApp() {
               {view.username && <p className="mt-3 text-sm">Login: <b>{view.username}</b> (parol Telegram xabarda)</p>}
             </div>
             <div className="rounded-2xl border border-border bg-card p-5 text-sm">
-              <p className="font-medium">Akhmad Academy</p>
-              <p className="mt-1 text-muted-foreground">Ingliz tili, matematika, IT va boshqa fanlar bo'yicha kurslar. Savollar uchun botga yozing.</p>
+              <p className="font-medium">{brandName}</p>
+              <p className="mt-1 text-muted-foreground">{brandAbout}</p>
             </div>
           </div>
         )}

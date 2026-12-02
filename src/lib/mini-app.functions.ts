@@ -6,12 +6,22 @@ import { normalizeParentPhone } from "@/lib/parent-portal";
 
 const InitData = z.string().min(10).max(8192);
 
-async function verifiedTelegramUser(initData: string) {
+const ILM_NURI_CENTER_ID = "af068e85-9934-4784-a6ae-cb272ab2e39e";
+
+/** Verifies initData against the flagship bot, then partner bots; returns the partner center when it came from one. */
+async function verifiedTelegramSource(initData: string) {
   const { verifyInitData } = await import("@/lib/telegram-webapp");
-  const token = process.env.TELEGRAM_BOT_TOKEN?.trim() ?? "";
-  const user = await verifyInitData(initData, token);
-  if (!user) throw new Error("Ilovani Telegram bot ichidan oching.");
-  return user;
+  const main = process.env.TELEGRAM_BOT_TOKEN?.trim() ?? "";
+  const mainUser = main ? await verifyInitData(initData, main) : null;
+  if (mainUser) return { user: mainUser, centerId: null as string | null };
+  const ilm = process.env.ILM_NURI_TELEGRAM_BOT_TOKEN?.trim() ?? "";
+  const ilmUser = ilm ? await verifyInitData(initData, ilm) : null;
+  if (ilmUser) return { user: ilmUser, centerId: ILM_NURI_CENTER_ID as string | null };
+  throw new Error("Ilovani Telegram bot ichidan oching.");
+}
+
+async function verifiedTelegramUser(initData: string) {
+  return (await verifiedTelegramSource(initData)).user;
 }
 
 async function magicLinkFor(admin: any, userId: string): Promise<string> {
@@ -96,7 +106,7 @@ export const miniAppRegister = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const tg = await verifiedTelegramUser(data.initData);
+    const { user: tg, centerId } = await verifiedTelegramSource(data.initData);
     const phone = normalizeParentPhone(data.phone);
     if (phone.length !== 9) throw new Error("Telefon raqamni to'liq kiriting");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -137,17 +147,28 @@ export const miniAppRegister = createServerFn({ method: "POST" })
       subject: data.subject || null,
       auth_user_id: uid,
       username,
+      ...(centerId ? { center_id: centerId } : {}),
     });
     if (insErr) {
       await admin.auth.admin.deleteUser(uid);
       throw new Error("Arizani saqlab bo'lmadi");
     }
 
-    const { sendTelegramText } = await import("@/lib/telegram.server");
-    await sendTelegramText(
-      tg.id,
-      `✅ Arizangiz qabul qilindi.\n\nLogin: ${username}\nParol: ${password}\n\nAdministrator tasdiqlagach guruhga qo'shilasiz. Parolni hech kimga bermang.`,
-    );
+    const welcome = `✅ Arizangiz qabul qilindi.\n\nLogin: ${username}\nParol: ${password}\n\nAdministrator tasdiqlagach guruhga qo'shilasiz. Parolni hech kimga bermang.`;
+    if (centerId) {
+      await admin.from("user_centers").upsert({ user_id: uid, center_id: centerId }, { onConflict: "user_id,center_id" });
+      const ilmToken = process.env.ILM_NURI_TELEGRAM_BOT_TOKEN?.trim();
+      if (ilmToken) {
+        await fetch(`https://api.telegram.org/bot${ilmToken}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ chat_id: tg.id, text: welcome }),
+        }).catch(() => undefined);
+      }
+    } else {
+      const { sendTelegramText } = await import("@/lib/telegram.server");
+      await sendTelegramText(tg.id, welcome);
+    }
     return { tokenHash: await magicLinkFor(admin, uid) };
   });
 

@@ -87,6 +87,7 @@ import { Route as ApiPublicCronWeeklyReportRouteImport } from './routes/api/publ
 import { Route as ApiPublicHealthConfigRouteImport } from './routes/api/public/health.config'
 import { Route as ApiPublicHealthLiveRouteImport } from './routes/api/public/health.live'
 import { Route as ApiPublicHealthReadyRouteImport } from './routes/api/public/health.ready'
+import { Route as ApiPublicTelegramIlmNuriRouteImport } from './routes/api/public/telegram.ilm-nuri'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram.webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -511,6 +512,12 @@ const ApiPublicHealthReadyRoute = ApiPublicHealthReadyRouteImport.update({
   path: '/api/public/health/ready',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramIlmNuriRoute =
+  ApiPublicTelegramIlmNuriRouteImport.update({
+    id: '/api/public/telegram/ilm-nuri',
+    path: '/api/public/telegram/ilm-nuri',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicTelegramWebhookRoute =
   ApiPublicTelegramWebhookRouteImport.update({
     id: '/api/public/telegram/webhook',
@@ -596,6 +603,7 @@ export interface FileRoutesByFullPath {
   '/api/public/health/config': typeof ApiPublicHealthConfigRoute
   '/api/public/health/live': typeof ApiPublicHealthLiveRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
+  '/api/public/telegram/ilm-nuri': typeof ApiPublicTelegramIlmNuriRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -675,6 +683,7 @@ export interface FileRoutesByTo {
   '/api/public/health/config': typeof ApiPublicHealthConfigRoute
   '/api/public/health/live': typeof ApiPublicHealthLiveRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
+  '/api/public/telegram/ilm-nuri': typeof ApiPublicTelegramIlmNuriRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
@@ -757,6 +766,7 @@ export interface FileRoutesById {
   '/api/public/health/config': typeof ApiPublicHealthConfigRoute
   '/api/public/health/live': typeof ApiPublicHealthLiveRoute
   '/api/public/health/ready': typeof ApiPublicHealthReadyRoute
+  '/api/public/telegram/ilm-nuri': typeof ApiPublicTelegramIlmNuriRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
@@ -839,6 +849,7 @@ export interface FileRouteTypes {
     | '/api/public/health/config'
     | '/api/public/health/live'
     | '/api/public/health/ready'
+    | '/api/public/telegram/ilm-nuri'
     | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -918,6 +929,7 @@ export interface FileRouteTypes {
     | '/api/public/health/config'
     | '/api/public/health/live'
     | '/api/public/health/ready'
+    | '/api/public/telegram/ilm-nuri'
     | '/api/public/telegram/webhook'
   id:
     | '__root__'
@@ -999,6 +1011,7 @@ export interface FileRouteTypes {
     | '/api/public/health/config'
     | '/api/public/health/live'
     | '/api/public/health/ready'
+    | '/api/public/telegram/ilm-nuri'
     | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -1028,6 +1041,7 @@ export interface RootRouteChildren {
   ApiPublicHealthConfigRoute: typeof ApiPublicHealthConfigRoute
   ApiPublicHealthLiveRoute: typeof ApiPublicHealthLiveRoute
   ApiPublicHealthReadyRoute: typeof ApiPublicHealthReadyRoute
+  ApiPublicTelegramIlmNuriRoute: typeof ApiPublicTelegramIlmNuriRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
@@ -1579,6 +1593,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHealthReadyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram/ilm-nuri': {
+      id: '/api/public/telegram/ilm-nuri'
+      path: '/api/public/telegram/ilm-nuri'
+      fullPath: '/api/public/telegram/ilm-nuri'
+      preLoaderRoute: typeof ApiPublicTelegramIlmNuriRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/telegram/webhook': {
       id: '/api/public/telegram/webhook'
       path: '/api/public/telegram/webhook'
@@ -1748,6 +1769,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHealthConfigRoute: ApiPublicHealthConfigRoute,
   ApiPublicHealthLiveRoute: ApiPublicHealthLiveRoute,
   ApiPublicHealthReadyRoute: ApiPublicHealthReadyRoute,
+  ApiPublicTelegramIlmNuriRoute: ApiPublicTelegramIlmNuriRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport
