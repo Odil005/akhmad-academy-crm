@@ -32,6 +32,8 @@ export const sendParentTelegram = createServerFn({ method: "POST" })
     if (!isStaff && !isTeacher) throw new Response("Forbidden", { status: 403 });
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { assertVisibleToCaller } = await import("@/lib/center-scope.server");
+    await assertVisibleToCaller(supabase, "students", data.student_id, "O'quvchi topilmadi");
 
     const { data: student, error: sErr } = await supabaseAdmin
       .from("students")

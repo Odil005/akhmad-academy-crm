@@ -2,6 +2,7 @@ import { studentDisplayName } from "@/lib/student-name";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { assertVisibleToCaller, callerCenterId, cashRegisterSettingsFor, isFlagshipCenter } from "@/lib/center-scope.server";
 
 /* ------------------------------------------------------------------ */
 /* helpers                                                             */
@@ -62,12 +63,7 @@ export const getCashierContext = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveFiscalProvider } = await import("@/lib/fiscal.server");
 
-    const { data: settings } = await supabaseAdmin
-      .from("cash_register_settings")
-      .select("*")
-      .order("created_at")
-      .limit(1)
-      .maybeSingle();
+    const { data: settings } = await cashRegisterSettingsFor(supabaseAdmin, await callerCenterId(supabaseAdmin, context.userId));
 
     const cfg = {
       providerName: settings?.provider_name ?? "mock",
@@ -154,6 +150,7 @@ export const createPaymentWithReceipt = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing) return await loadResult(supabaseAdmin, existing.id);
 
+    await assertVisibleToCaller(context.supabase, "students", data.student_id, "O'quvchi topilmadi");
     const { data: student } = await supabaseAdmin
       .from("students")
       .select(
@@ -235,12 +232,7 @@ export const createPaymentWithReceipt = createServerFn({ method: "POST" })
     let fiscalError: string | null = null;
     let real = false;
     if (data.fiscalize) {
-      const { data: settings } = await supabaseAdmin
-        .from("cash_register_settings")
-        .select("*")
-        .order("created_at")
-        .limit(1)
-        .maybeSingle();
+      const { data: settings } = await cashRegisterSettingsFor(supabaseAdmin, await callerCenterId(supabaseAdmin, context.userId));
       const resolved = resolveFiscalProvider({
         providerName: settings?.provider_name ?? "mock",
         cashboxId: settings?.cashbox_id ?? null,
@@ -466,6 +458,7 @@ export const retryFiscalization = createServerFn({ method: "POST" })
     if (!roles.includes("director") && !roles.includes("admin"))
       throw new Error("Forbidden");
 
+    await assertVisibleToCaller(context.supabase, "payments", data.payment_id, "To'lov topilmadi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveFiscalProvider } = await import("@/lib/fiscal.server");
 
@@ -485,12 +478,7 @@ export const retryFiscalization = createServerFn({ method: "POST" })
       .maybeSingle();
     if (dup) throw new Error("Chek allaqachon mavjud");
 
-    const { data: settings } = await supabaseAdmin
-      .from("cash_register_settings")
-      .select("*")
-      .order("created_at")
-      .limit(1)
-      .maybeSingle();
+    const { data: settings } = await cashRegisterSettingsFor(supabaseAdmin, payment.center_id);
     const resolved = resolveFiscalProvider({
       providerName: settings?.provider_name ?? "mock",
       cashboxId: settings?.cashbox_id ?? null,
@@ -590,6 +578,7 @@ export const resendReceiptTelegram = createServerFn({ method: "POST" })
     const roles = await getRoles(context.supabase, context.userId);
     if (!roles.includes("director") && !roles.includes("admin"))
       throw new Error("Forbidden");
+    await assertVisibleToCaller(context.supabase, "payments", data.payment_id, "To'lov topilmadi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row } = await supabaseAdmin
@@ -638,6 +627,7 @@ export const refundPayment = createServerFn({ method: "POST" })
     if (!roles.includes("director"))
       throw new Error("Faqat direktor qaytara oladi");
 
+    await assertVisibleToCaller(context.supabase, "payments", data.payment_id, "To'lov topilmadi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveFiscalProvider } = await import("@/lib/fiscal.server");
 
@@ -654,12 +644,7 @@ export const refundPayment = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (receipt?.provider_transaction_id) {
-      const { data: settings } = await supabaseAdmin
-        .from("cash_register_settings")
-        .select("*")
-        .order("created_at")
-        .limit(1)
-        .maybeSingle();
+      const { data: settings } = await cashRegisterSettingsFor(supabaseAdmin, payment.center_id);
       const resolved = resolveFiscalProvider({
         providerName: settings?.provider_name ?? "mock",
         cashboxId: settings?.cashbox_id ?? null,
@@ -711,6 +696,7 @@ export const voidPayment = createServerFn({ method: "POST" })
     if (!roles.includes("director") && !roles.includes("admin"))
       throw new Error("Faqat direktor yoki admin bekor qila oladi");
 
+    await assertVisibleToCaller(context.supabase, "payments", data.payment_id, "To'lov topilmadi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: payment } = await supabaseAdmin
       .from("payments")
@@ -762,6 +748,7 @@ export const getPaymentAuditHistory = createServerFn({ method: "GET" })
     const roles = await getRoles(context.supabase, context.userId);
     if (!roles.includes("director") && !roles.includes("admin"))
       throw new Error("Forbidden");
+    await assertVisibleToCaller(context.supabase, "payments", data.payment_id, "To'lov topilmadi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
       .from("payment_audit_log")
@@ -815,6 +802,8 @@ export const saveCashRegisterSettings = createServerFn({ method: "POST" })
     if (!roles.includes("director"))
       throw new Error("Faqat direktor sozlay oladi");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!(await isFlagshipCenter(supabaseAdmin, await callerCenterId(supabaseAdmin, context.userId))))
+      throw new Error("Bu markaz uchun alohida kassa sozlamalari hali ulanmagan");
     const { data: existing } = await supabaseAdmin
       .from("cash_register_settings")
       .select("id")
@@ -846,7 +835,7 @@ export const getPublicReceipt = createServerFn({ method: "GET" })
     const { data: payment } = await supabaseAdmin
       .from("payments")
       .select(
-        "id, amount, subtotal, discount_amount, total_amount, payment_method, period_month, paid_at, created_at, fiscal_status, student_id, course_id, cashier_id",
+        "id, amount, subtotal, discount_amount, total_amount, payment_method, period_month, paid_at, created_at, fiscal_status, student_id, course_id, cashier_id, center_id",
       )
       .eq("id", data.payment_id)
       .maybeSingle();
@@ -860,12 +849,7 @@ export const getPublicReceipt = createServerFn({ method: "GET" })
         )
         .eq("payment_id", payment.id)
         .maybeSingle(),
-      supabaseAdmin
-        .from("cash_register_settings")
-        .select("company_name, company_tin, branch_address, vat_enabled, vat_percent")
-        .order("created_at")
-        .limit(1)
-        .maybeSingle(),
+      cashRegisterSettingsFor(supabaseAdmin, payment.center_id, "company_name, company_tin, branch_address, vat_enabled, vat_percent"),
       supabaseAdmin
         .from("students")
         .select("first_name, last_name, full_name, profile:profiles(full_name)")

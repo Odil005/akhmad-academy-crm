@@ -20,10 +20,6 @@ async function verifiedTelegramSource(initData: string) {
   throw new Error("Ilovani Telegram bot ichidan oching.");
 }
 
-async function verifiedTelegramUser(initData: string) {
-  return (await verifiedTelegramSource(initData)).user;
-}
-
 async function magicLinkFor(admin: any, userId: string): Promise<string> {
   const { data: u } = await admin.auth.admin.getUserById(userId);
   const email = u?.user?.email as string | undefined;
@@ -63,24 +59,34 @@ export type MiniAppEntry =
 export const miniAppEnter = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ initData: InitData }).parse(d))
   .handler(async ({ data }): Promise<MiniAppEntry> => {
-    const tg = await verifiedTelegramUser(data.initData);
+    const { user: tg, centerId } = await verifiedTelegramSource(data.initData);
     const chat = String(tg.id);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const admin = supabaseAdmin as any;
+    const { callerCenterId } = await import("@/lib/center-scope.server");
+    // Each bot opens only its own center: the flagship bot never signs in partner staff and vice versa.
+    const { data: flagship } = await admin.from("centers").select("id").eq("is_flagship", true).limit(1).maybeSingle();
+    const botCenter: string | null = centerId ?? flagship?.id ?? null;
 
-    const { data: staff } = await admin.from("staff_telegram_links").select("user_id").eq("telegram_chat_id", chat).limit(1).maybeSingle();
-    if (staff?.user_id) return { kind: "staff", tokenHash: await magicLinkFor(admin, staff.user_id), next: "/dashboard" };
+    const { data: staffLinks } = await admin.from("staff_telegram_links").select("user_id").eq("telegram_chat_id", chat);
+    for (const link of (staffLinks ?? []) as Array<{ user_id: string }>) {
+      if ((await callerCenterId(admin, link.user_id)) === botCenter)
+        return { kind: "staff", tokenHash: await magicLinkFor(admin, link.user_id), next: "/dashboard" };
+    }
 
-    const { data: app } = await admin
+    let appQuery = admin
       .from("student_applications")
       .select("status, auth_user_id, role, reject_reason")
-      .eq("telegram_user_id", tg.id)
-      .maybeSingle();
+      .eq("telegram_user_id", tg.id);
+    if (botCenter) appQuery = appQuery.eq("center_id", botCenter);
+    const { data: app } = await appQuery.order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (app?.status === "rejected") return { kind: "rejected", reason: app.reject_reason };
     if (app?.status === "approved" && app.role === "student" && app.auth_user_id)
       return { kind: "student", tokenHash: await magicLinkFor(admin, app.auth_user_id), next: "/dashboard" };
 
-    const { data: kid } = await admin.from("students").select("parent_phone").eq("parent_telegram_chat_id", chat).limit(1).maybeSingle();
+    let kidQuery = admin.from("students").select("parent_phone").eq("parent_telegram_chat_id", chat);
+    if (botCenter) kidQuery = kidQuery.eq("center_id", botCenter);
+    const { data: kid } = await kidQuery.limit(1).maybeSingle();
     const phone = normalizeParentPhone(kid?.parent_phone);
     if (phone.length === 9) {
       const uid = await ensureParentAccount(admin, phone);

@@ -887,6 +887,10 @@ async function runTool(
     }
     case "list_system_settings": {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { callerCenterId, isFlagshipCenter } = await import("@/lib/center-scope.server");
+      if (!(await isFlagshipCenter(supabaseAdmin, await callerCenterId(supabaseAdmin, actor.userId)))) {
+        return { result: { error: "Bu sozlamalar faqat asosiy markazga tegishli." } };
+      }
       const keys = Object.keys(JARVIS_SAFE_SETTINGS);
       const { data, error } = await supabaseAdmin
         .from("settings")
@@ -933,6 +937,10 @@ async function runTool(
       if (!values) return { result: { error: "Yangilanadigan ruxsatli maydon topilmadi" } };
 
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { callerCenterId, isFlagshipCenter } = await import("@/lib/center-scope.server");
+      if (!(await isFlagshipCenter(supabaseAdmin, await callerCenterId(supabaseAdmin, actor.userId)))) {
+        return { result: { error: "Bu sozlamalar faqat asosiy markazga tegishli." } };
+      }
       const existing = await supabaseAdmin
         .from("settings")
         .select("value")

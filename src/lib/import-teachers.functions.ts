@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { callerCenterId, linkUserToCallerCenter } from "@/lib/center-scope.server";
 import { generateAccessCode, generateUsername, usernameToEmail } from "@/lib/credentials";
 
 async function requireStaff(supabase: any, userId: string) {
@@ -58,11 +59,14 @@ export const importTeachers = createServerFn({ method: "POST" })
 
     const { data: existingCreds } = await supabaseAdmin.from("teacher_credentials").select("username");
     const takenUsernames = new Set((existingCreds ?? []).map((c: any) => String(c.username)));
-    const { data: subjectRows } = await supabaseAdmin.from("subjects").select("id, name");
+    // Everything is matched and created inside the caller's own center only.
+    const centerId = await callerCenterId(supabaseAdmin, userId);
+    if (!centerId) throw new Error("Sizga markaz biriktirilmagan");
+    const { data: subjectRows } = await supabaseAdmin.from("subjects").select("id, name").eq("center_id", centerId);
     const subjectMap = new Map<string, string>(
       (subjectRows ?? []).map((s: any) => [String(s.name).trim().toLowerCase(), s.id as string]),
     );
-    const { data: groupRows } = await supabaseAdmin.from("groups").select("id, name");
+    const { data: groupRows } = await supabaseAdmin.from("groups").select("id, name").eq("center_id", centerId);
     const groupMap = new Map<string, string>(
       (groupRows ?? []).map((g: any) => [String(g.name).trim().toLowerCase(), g.id as string]),
     );
@@ -81,7 +85,7 @@ export const importTeachers = createServerFn({ method: "POST" })
           if (!subjectId) {
             const { data: sub } = await supabaseAdmin
               .from("subjects")
-              .insert({ name: row.subject_name.trim() })
+              .insert({ name: row.subject_name.trim(), center_id: centerId })
               .select("id")
               .single();
             if (sub) {
@@ -110,6 +114,7 @@ export const importTeachers = createServerFn({ method: "POST" })
             continue;
           }
           teacherUserId = created.user.id;
+          await linkUserToCallerCenter(supabaseAdmin, userId, teacherUserId);
           takenUsernames.add(username);
 
           await supabaseAdmin.from("profiles").upsert({
@@ -151,6 +156,7 @@ export const importTeachers = createServerFn({ method: "POST" })
                 subject_id: subjectId,
                 teacher_id: teacherUserId,
                 monthly_fee: data.monthly_fee ?? 0,
+                center_id: centerId,
               })
               .select("id")
               .single();

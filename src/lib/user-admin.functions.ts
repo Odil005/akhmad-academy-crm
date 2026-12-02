@@ -4,6 +4,7 @@ import { canManageAccount, isDirector, isStaff, type AppRole } from "@/lib/authz
 import { emailToUsername, usernameToEmail } from "@/lib/credentials";
 import { managedLoginError } from "@/lib/managed-login-errors";
 import { z } from "zod";
+import { assertSameCenterUser, assertVisibleToCaller, linkUserToCallerCenter } from "@/lib/center-scope.server";
 
 const CreateUserSchema = z.object({
   username: z.string().min(3).max(64),
@@ -126,7 +127,10 @@ export const createManagedUser = createServerFn({ method: "POST" })
       return { ok: false, error: managedLoginError(createErr) };
     }
 
+    if (data.group_id) await assertVisibleToCaller(supabase, "groups", data.group_id, "Guruh topilmadi");
     const newUserId = created.user.id;
+    // The account must belong to the creator's center, never fall back to another one.
+    const centerId = await linkUserToCallerCenter(supabaseAdmin, userId, newUserId);
 
     // 2. Profile (upsert – handle_new_user trigger may or may not have run)
     await supabaseAdmin.from("profiles").upsert({
@@ -148,6 +152,7 @@ export const createManagedUser = createServerFn({ method: "POST" })
           .from("students")
           .insert({
             profile_id: newUserId,
+            center_id: centerId,
             group_id: data.group_id ?? null,
             first_name: data.full_name.split(" ")[0] ?? data.full_name,
             last_name: data.full_name.split(" ").slice(1).join(" ") || null,
@@ -161,6 +166,7 @@ export const createManagedUser = createServerFn({ method: "POST" })
         if (stErr) return { ok: false, error: stErr.message };
         studentId = st.id;
       } else {
+        await assertVisibleToCaller(supabase, "students", studentId, "O'quvchi topilmadi");
         const { error: updateStudentErr } = await supabaseAdmin
           .from("students")
           .update({ profile_id: newUserId })
@@ -220,6 +226,7 @@ export const resetAccessCode = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const callerRoles = await rolesOf(supabase, userId);
     if (!isStaff(callerRoles)) throw new Error("Forbidden");
+    await assertSameCenterUser(supabase, data.user_id);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Never trust role sent by the browser: resolve the target's real role first.
     const targetRoles = await targetRolesOf(supabaseAdmin, data.user_id);
@@ -280,6 +287,11 @@ export const deleteManagedUser = createServerFn({ method: "POST" })
     const callerRoles = await rolesOf(supabase, userId);
     if (!isStaff(callerRoles)) {
       return { ok: false, error: "Bu amal uchun ruxsat yo'q." };
+    }
+    try {
+      await assertSameCenterUser(supabase, data.user_id);
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : "Ruxsat yo'q." };
     }
 
     let supabaseAdmin: Awaited<
@@ -395,13 +407,19 @@ export const listDirectorLogins = createServerFn({ method: "POST" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
-    const ids = (data ?? []).map((r) => r.director_user_id).filter(Boolean);
+    const allIds = (data ?? []).map((r) => r.director_user_id).filter(Boolean);
+    // Only directors of the caller's own center (RLS on user_roles is center-scoped).
+    const { data: visible } = allIds.length
+      ? await supabase.from("user_roles").select("user_id").in("user_id", allIds)
+      : { data: [] as Array<{ user_id: string }> };
+    const visibleIds = new Set((visible ?? []).map((r: { user_id: string }) => r.user_id));
+    const ids = allIds.filter((id) => visibleIds.has(id));
     const { data: profs } = ids.length
       ? await supabaseAdmin.from("profiles").select("id, full_name").in("id", ids)
       : { data: [] as Array<{ id: string; full_name: string | null }> };
     const nameMap = new Map((profs ?? []).map((p) => [p.id, p.full_name]));
 
-    return (data ?? []).map((r) => ({
+    return (data ?? []).filter((r) => visibleIds.has(r.director_user_id)).map((r) => ({
       id: r.id,
       username: emailToUsername(r.email),
       user_id: r.director_user_id,
@@ -429,6 +447,7 @@ export const updateManagedLogin = createServerFn({ method: "POST" })
     const callerRoles = await rolesOf(supabase, userId);
     if (!isStaff(callerRoles)) throw new Error("Forbidden");
     if (!data.username && !data.new_code) throw new Error("O'zgartirish uchun ma'lumot yo'q.");
+    await assertSameCenterUser(supabase, data.user_id);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const targetRoles = await targetRolesOf(supabaseAdmin, data.user_id);

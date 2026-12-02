@@ -23,7 +23,8 @@ export const getSetupStatus = createServerFn({ method: "GET" })
       throw new Response("Forbidden", { status: 403 });
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Counted through the caller's RLS so the checklist reflects only the caller's own center.
+    const supabaseAdmin = context.supabase;
 
     const count = async (table: string, filter?: (q: any) => any) => {
       let q = supabaseAdmin.from(table as never).select("id", { count: "exact", head: true });

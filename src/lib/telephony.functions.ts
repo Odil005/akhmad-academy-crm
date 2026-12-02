@@ -22,6 +22,11 @@ export const clickToCall = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { callerCenterId, isFlagshipCenter } = await import("@/lib/center-scope.server");
+    // The SIP line belongs to the flagship center; partner centers have no telephony yet.
+    if (!(await isFlagshipCenter(supabaseAdmin, await callerCenterId(supabaseAdmin, userId)))) {
+      throw new Error("Bu markaz uchun IP-telefoniya ulanmagan");
+    }
 
     const { data: cfg } = await supabaseAdmin
       .from("sip_config")

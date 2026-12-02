@@ -316,6 +316,13 @@
       "when": 1795632873363,
       "tag": "0044_teacher_photo_and_public_stats",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796247091597,
+      "tag": "0045_strict_center_isolation_people_and_settings",
+      "breakpoints": true
     }
   ]
 }

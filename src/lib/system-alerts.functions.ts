@@ -83,7 +83,8 @@ export const getSystemAlerts = createServerFn({ method: "GET" })
       throw new Response("Forbidden", { status: 403 });
     }
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Read through the caller's RLS so alerts only cover the caller's own center.
+    const supabaseAdmin = context.supabase;
     const clock = tashkentClock();
     const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
     const thirtyDaysAgo = new Date(Date.now() - 30 * 86_400_000).toISOString();
