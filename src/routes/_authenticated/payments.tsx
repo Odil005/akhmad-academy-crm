@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useDataEvent } from "@/lib/data-events";
 import { supabase } from "@/integrations/supabase/client";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { Plus, Undo2, Ban, History, Printer } from "lucide-react";
+import { Plus, Undo2, Trash2, Pencil, History, Printer } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { getMyCenterProfile } from "@/lib/tenant.functions";
 import { printReceipt58, receiptNextDue } from "@/lib/receipt-58";
 import { centerSiteFromLocation, loadReceiptExtras } from "@/lib/receipt-extras";
@@ -14,6 +15,7 @@ const ACTION_LABEL: Record<string, string> = {
   refunded: "Qaytarildi",
   voided: "Bekor qilindi",
   created: "Yaratildi",
+  edited: "Tahrirlandi",
 };
 
 export const Route = createFileRoute("/_authenticated/payments")({
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/payments")({
 type Row = {
   id: string;
   amount: number;
+  note: string | null;
   subtotal: number | null;
   discount_amount: number | null;
   total_amount: number | null;
@@ -59,6 +62,11 @@ function PaymentsPage() {
   const [toast, setToast] = useState<string | null>(null);
   const [isDirector, setIsDirector] = useState(false);
   const [history, setHistory] = useState<{ paymentId: string; rows: AuditRow[] } | null>(null);
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [editAmount, setEditAmount] = useState(0);
+  const [editMethod, setEditMethod] = useState("cash");
+  const [editNote, setEditNote] = useState("");
+  const [canManage, setCanManage] = useState(false);
   const loadVersion = useRef(0);
   const [brand, setBrand] = useState<{ name: string; phone: string | null; site: string | null; logo: string | null } | null>(null);
 
@@ -70,7 +78,7 @@ function PaymentsPage() {
     try {
     const [{ data: p, error }, { data: c }, { data: pr }] = await Promise.all([
       supabase.from("payments")
-        .select("id, amount, subtotal, discount_amount, total_amount, period_month, status, payment_method, paid_at, created_at, cashier_id, course_id, student:students(id, first_name, last_name, profile:profiles(full_name)), course:groups!payments_course_id_fkey(id, name)")
+        .select("id, note, amount, subtotal, discount_amount, total_amount, period_month, status, payment_method, paid_at, created_at, cashier_id, course_id, student:students(id, first_name, last_name, profile:profiles(full_name)), course:groups!payments_course_id_fkey(id, name)")
         .order("created_at", { ascending: false }).limit(500),
       supabase.from("groups").select("id, name"),
       supabase.from("profiles").select("id, full_name"),
@@ -106,6 +114,11 @@ function PaymentsPage() {
 
   useEffect(() => {
     load();
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      const roles = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+      setCanManage((roles.data ?? []).some(r => r.role === "admin" || r.role === "director"));
+    });
     getCashierContext().then((x) => setIsDirector(!!x.isDirector)).catch(() => setIsDirector(false));
     getMyCenterProfile().then((b) => b && setBrand({ name: b.name, phone: b.phone, site: b.custom_domain, logo: b.is_flagship ? null : b.logo_url })).catch(() => undefined);
     return () => { loadVersion.current++; };
@@ -132,6 +145,19 @@ function PaymentsPage() {
 
   return (
     <div className="space-y-6">
+      <Dialog open={!!editing} onOpenChange={(open) => { if (!open && !busy) setEditing(null); }}>
+        <DialogContent><DialogTitle>To'lovni tahrirlash</DialogTitle>
+          <label>Summa (so'm)<input className="w-full rounded-lg border bg-background p-2" type="number" min={1} disabled={editing?.status !== "pending"} value={editAmount} onChange={e => setEditAmount(Number(e.target.value))} /></label>
+          <p className="text-xs text-muted-foreground">To‘langan yoki qisman yopilgan hisob summasi o‘zgartirilmaydi. Fiskal chek mavjud bo‘lsa avval qaytarish kerak.</p>
+          <FSelect label="To'lov turi" value={editMethod} onChange={setEditMethod} options={Object.entries(METHOD_LABEL).map(([v,l]) => ({v,l}))} />
+          <label>Izoh<textarea className="w-full rounded-lg border bg-background p-2" maxLength={1000} value={editNote} onChange={e => setEditNote(e.target.value)} /></label>
+          <button className="rounded-lg bg-primary p-2 text-primary-foreground" disabled={!!busy || editAmount <= 0} onClick={() => { if (editing) void act(editing.id, async () => {
+            const { error } = await supabase.rpc("edit_payment_details", { p_id: editing.id, p_amount: editAmount, p_method: editMethod, p_note: editNote });
+            if (error) throw error;
+            setEditing(null);
+          }, "To‘lov tahrirlandi"); }}>Saqlash</button>
+        </DialogContent>
+      </Dialog>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">To'lovlar</h1>
@@ -245,16 +271,17 @@ function PaymentsPage() {
                             <Undo2 className="h-3.5 w-3.5" />
                           </IconBtn>
                         )}
-                        {isDirector && r.status !== "voided" && (
-                          <IconBtn title="Bekor qilish" disabled={busy === r.id}
+                        {canManage && (r.status === "paid" || r.status === "pending") && <IconBtn title="Tahrirlash" disabled={busy === r.id} onClick={() => { setEditing(r); setEditAmount(Number(r.total_amount ?? r.amount)); setEditMethod(r.payment_method ?? "cash"); setEditNote(r.note ?? ""); }}><Pencil className="h-3.5 w-3.5" /></IconBtn>}
+                        {canManage && (r.status === "paid" || r.status === "pending") && (
+                          <IconBtn title="O‘chirish" disabled={busy === r.id}
                             onClick={() => {
-                              const reason = window.prompt("Bekor qilish sababi:");
+                              const reason = window.prompt("To‘lov bekor qilinadi, tarix saqlanadi. O‘chirish sababi:");
                               if (reason && reason.length >= 3) act(r.id, () => voidPayment({ data: { payment_id: r.id, reason } }), "Bekor qilindi");
                             }}>
-                            <Ban className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </IconBtn>
                         )}
-                        {isDirector && (
+                        {canManage && (
                           <IconBtn title="Amallar tarixi" disabled={busy === r.id}
                             onClick={async () => {
                               setBusy(r.id);

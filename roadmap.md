@@ -162,3 +162,8 @@
 
 - [x] ILM NURI boti (@ilmnuri_edubot) ulandi: /start ilova tugmasini beradi, Mini App ILM NURI nomi bilan ochiladi, arizalar ILM NURI markaziga tushadi — publishdan keyin ishlaydi
 - [x] ILM NURI saytida ariza formasi — arizalar faqat ILM NURI «Lidlar» bo'limiga tushadi
+
+## 2026-12-22 To‘lov va oylik
+- [x] To‘lov tahriri va tarixni saqlaydigan o‘chirish
+- [x] Oylik izohi, olingan summa va oylik jami
+- [x] Oylik qoidalari: 3 test; build tekshirildi. Haqiqiy direktor/admin sessiyasida saqlash tekshiruvi foydalanuvchi previewga kirishini kutadi.

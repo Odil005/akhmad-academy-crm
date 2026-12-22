@@ -4583,6 +4583,15 @@ export type Database = {
         Args: { p_from: string; p_to: string }
         Returns: Json
       }
+      edit_payment_details: {
+        Args: {
+          p_amount: number
+          p_id: string
+          p_method: string
+          p_note: string
+        }
+        Returns: undefined
+      }
       face_lesson_is_current: {
         Args: {
           p_active: boolean
@@ -4632,6 +4641,7 @@ export type Database = {
         }
         Returns: Json
       }
+      salary_month_totals: { Args: { p_month: string }; Returns: Json }
       save_staff_biometric_enrollment: {
         Args: { p_descriptors: Json; p_image: string; p_user_id: string }
         Returns: undefined

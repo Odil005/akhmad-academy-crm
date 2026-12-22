@@ -705,6 +705,12 @@ export const voidPayment = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!payment) throw new Error("To'lov topilmadi");
     if (payment.status === "voided") return { ok: true };
+    if (payment.status !== "paid" && payment.status !== "pending")
+      throw new Error("Bu hisobni bekor qilib bo‘lmaydi");
+    const { count: allocatedCount, error: allocationError } = await supabaseAdmin
+      .from("payments").select("id", { count: "exact", head: true }).eq("settled_by", payment.id);
+    if (allocationError) throw new Error("To‘lov taqsimotini tekshirib bo‘lmadi");
+    if (allocatedCount) throw new Error("To‘lov boshqa hisoblarni yopgan. Tarixni buzmaslik uchun bekor qilish rad etildi");
     if (payment.fiscal_status === "refunded")
       throw new Error("Bu to'lov allaqachon qaytarilgan");
 
@@ -718,7 +724,8 @@ export const voidPayment = createServerFn({ method: "POST" })
       throw new Error("Fiskal chek chiqarilgan — avval «Qaytarish» qiling");
 
     // Bog'langan kirim tranzaksiyasini o'chirish — kassa balansi trigger orqali qaytariladi
-    await supabaseAdmin.from("transactions").delete().eq("payment_id", payment.id);
+    const { error: transactionError } = await supabaseAdmin.from("transactions").delete().eq("payment_id", payment.id);
+    if (transactionError) throw new Error("Kassa yozuvini bekor qilib bo‘lmadi");
 
     const { error } = await supabaseAdmin
       .from("payments")
